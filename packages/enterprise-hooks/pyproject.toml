@@ -1,0 +1,20 @@
+[project]
+name = "veristack-enterprise"
+version = "1.0.0"
+description = "Open-core extension interfaces for Veristack. Interfaces only; no closed-source implementation."
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["../../LICENSE", "../../NOTICE"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Jackxiaozhiren/veristack"
+Repository = "https://github.com/Jackxiaozhiren/veristack"
+Issues = "https://github.com/Jackxiaozhiren/veristack/issues"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/veristack_enterprise"]

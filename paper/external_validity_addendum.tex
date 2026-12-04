@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\setlength{\emergencystretch}{3em}
+\title{External Validity Addendum: Public-Data Checks for the Veristack Stack}
+\author{Veristack Contributors}
+\date{December 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+The main report evaluates Veristack on seeded synthetic data. This addendum repeats the three stages on public datasets: Palmer Penguins, Titanic, UCI Wine Quality, UCI Adult, the Charig kidney-stone data, the IHDP semi-synthetic causal benchmark, and a chronological UCI Bike Sharing split. The purpose is not to claim production coverage; it is to test whether the same mechanisms operate on data the authors did not generate. The detector suite reports issues and non-trivial quality scores on every public table. The kidney-stone data reproduces Simpson's paradox, and a new FDR-controlled two-sided screener discovers \texttt{stone\_size} from the data alone. For Adult we compare three modes: blind unweighted conformal, blind covariate-shift weighted conformal, and the labeled canary gate. The gate certifies Adult male-to-female with 86.1\% deployed automation and a 4.37\% exact bound, and refuses the reverse direction. Weighted conformal reduces the female-to-male empirical error from 0.1433 to 0.1378 but cannot repair it, which is evidence of conditional/label shift rather than pure covariate shift. On the chronological Bike Sharing split, weighting lowers empirical error from 0.0638 to 0.0483 while effective sample size falls to 8.2\% of calibration size; the labeled canary gate still refuses because the exact upper bound remains 0.0581. All target labels are used only for post-hoc audits in the two blind modes. That asymmetry is the central external-validity finding: split conformal prediction is a marginal, exchangeability-dependent guarantee, not a group-conditional permission. A secondary IHDP probe is reported as a negative result rather than hidden.
+\end{abstract}
+
+\section{Protocol}
+All datasets are downloaded from public URLs and cached locally; no credentials are used. The raw results, including every issue type, detector timing and decision count, are written to \texttt{benchmarks/external\_results.json}. The protocol is:
+
+\begin{enumerate}
+\item \textbf{Stage 1.} Normalize each public table to CSV and run the pinned DataSentry detector suite. Report rows, columns, issue count, score, wall time and per-detector timings.
+\item \textbf{Stage 2.} Reproduce the kidney-stone comparison with and without stratification by stone size, and run the causal guardrail on the unqualified causal question. The confounder inventory now screens every candidate against treatment and outcome (chi-square, Spearman or Kruskal--Wallis as appropriate) and applies Benjamini--Hochberg FDR correction; no column-name hint is used. A secondary IHDP probe estimates the average treatment effect naively, with OLS covariate adjustment, and with a cross-fitted RandomForest T-learner, against the known counterfactual mean.
+\item \textbf{Stage 3.} Train a logistic-regression pipeline on public features. For Titanic and Wine use a stratified 60/20/20 train/calibration/evaluation split. For Adult train and calibrate on one sex and evaluate on the other, in both directions, and report three modes: blind unweighted conformal, blind covariate-shift weighted conformal with cross-fitted domain-classifier weights, and the labeled target-slice/canary gate. For Bike Sharing use a strict chronological T1/T2/T3 split by date with no shuffle. Compare softmax $>0.9$ with the gate at $\beta=0.05$.
+\end{enumerate}
+
+\section{Public-data scans and profiling}
+The detector suite found issues on all four tables, including missingness, uniqueness, categorical anomalies, numeric outliers and distribution anomalies. Scores ranged from 87.3 (Titanic) to 94.4 (Wine). Full-suite wall time ranged from 0.92 s for 344 penguin rows to 16.52 s for 32,561 Adult rows. These are single-run observations on the evaluation host, not cross-platform latency claims.
+
+For Adult, the three slowest detectors were \texttt{group\_missingness} (879 ms), \texttt{model\_outlier} (806 ms) and \texttt{rare\_category} (629 ms). Their sum is 7,729 ms out of 16,522 ms wall time (46.8\%); the remainder is data loading, profiling and non-detector overhead. \texttt{model\_outlier} is a scikit-learn IsolationForest over reservoir-sampled numeric columns. \texttt{group\_missingness} and \texttt{rare\_category} issue SQL aggregates (grouped null rates and per-column rare-category queries), not Python row loops. No safe low-hanging DuckDB pushdown was found in the top three, so the core was not rewritten. The distinction matters: detector sum is not full-suite throughput, and full-suite throughput is not a core-DuckDB-only number.
+
+\section{Confounding and guardrails}
+On the 700-row kidney-stone table, treatment A's naive success rate is 0.7800 and treatment B's is 0.8257, so the naive A$-$B difference is $-0.0457$. Within both stone-size strata, A is better: $+0.0425$ for large stones and $+0.0644$ for small stones. Standardizing by the combined stone-size distribution gives $+0.0537$. The sign reverses, which is the classic Simpson's-paradox failure. The causal guardrail blocked the unqualified causal question, forcing an explicit identification step before the comparison could be reported. The new two-sided statistical screener flags \texttt{stone\_size} without any name heuristic: association with treatment by chi-square $\chi^2=191.44$, $p=1.54\times10^{-43}$ (BH $q=3.08\times10^{-43}$), and association with outcome by Kruskal--Wallis $H=29.05$, $p=7.06\times10^{-8}$ (BH $q=7.06\times10^{-8}$). An independent noise column is not flagged, and unit tests pin both directions. The inventory check therefore flips from \texttt{REVIEW} to \texttt{PASS} on evidence, while the causal claim itself still requires identification.
+
+The IHDP secondary probe is intentionally reported even though it is not favourable to adjustment. The naive ATE is 4.0211, OLS is 3.9287, the cross-fitted RandomForest T-learner is 3.9268, and the known ATE is 4.0161. Absolute errors are 0.0051 (naive), 0.0874 (OLS) and 0.0893 (RandomForest). IHDP has nonlinear response surfaces and heterogeneous treatment effects. The naive estimate's near-zero error on this single realization is a finite-sample cancellation, not evidence of unbiasedness; the linear OLS adjustment imposes a misspecified response surface, and the flexible T-learner is itself noisy. A single realization cannot rank estimators, and the addendum does not do so.
+
+\section{Decision gates and the exchangeability boundary}
+\input{tables/external_validity.tex}
+
+Titanic and Wine are refused. Their candidate coverage is 0.520 and 0.447, with diagnostic upper bounds 0.2253 and 0.1967; deployed automation is exactly 0.000 and empirical test error is not applicable because no decision was deployed. Adult is the informative pair. Training and calibrating on male records and evaluating on female records yields 9,269 deployed decisions out of 10,771 (86.1\%) with 4.01\% empirical error and a 4.37\% exact upper bound, so the gate certifies. Reversing the direction (female training/calibration, male evaluation) produces candidate coverage 0.877 but 3,008 candidate errors and a diagnostic bound of 0.1618; the gate refuses, deploys 0.000, and reports empirical test error as not applicable.
+
+The asymmetry is expected from the theory, not a bug. Standard split conformal prediction gives a finite-sample marginal guarantee under exchangeability of calibration and evaluation units. It does not promise group-conditional coverage, and it cannot detect that the evaluation group is no longer exchangeable with the calibration group. The male-to-female direction happens to satisfy the empirical bound; the female-to-male direction does not. A certificate is therefore conditional on the population and direction it was calibrated for, not a permission to deploy on any subgroup. Candidate coverage is a diagnostic counterfactual, not a deployment rate; conflating the two is exactly the error this table is designed to prevent.
+
+The three-mode table makes the boundary explicit. In male-to-female, blind unweighted transfer has 0.9618 coverage and 0.0444 empirical error; reweighting raises automation from 0.860 to 0.879 but slightly worsens empirical error to 0.0481, with an exact upper bound of 0.0519 above $\beta$. The domain classifier has AUC 0.926, yet only 20.6\% effective calibration weight remains after clipping. In female-to-male, reweighting changes empirical error from 0.1433 to 0.1378 and coverage from 0.8846 to 0.8916; the improvement is real but insufficient, so the honest conclusion is that this shift is not pure $P(X)$ covariate shift. Modes A/B use no target label to choose the threshold or the deployed count; the reported errors are post-hoc audits. Mode C is the only labeled canary gate.
+
+\subsection{Labeled target-slice / canary audit, not test-set leakage}
+The gate numbers in Table~2 and Table~3 use the true labels of the target slice to compute candidate errors, the empirical test error and the exact upper bound. This is a deliberate offline audit design, not test-set label leakage: the target labels are never passed to \texttt{model.fit} and never used to choose the calibration quantile. For Adult female-to-male, the model is trained on female records and calibrated on held-out female records; male labels are used only after prediction, to score the audit. The 3,008 candidate errors and 0.1618 diagnostic bound are therefore measurements on labeled male outcomes, not quantities available at unlabeled inference time. In a production setting the same protocol would be a labeled target-slice or canary audit with delayed outcome backfill; without such labels the system can deploy only under the original calibration population's marginal guarantee, not under a new group-specific one.
+
+\section{Temporal drift}
+The final table uses UCI Bike Sharing hourly data (17,379 rows, 2011--2012) with a strict chronological split: T1 covers 2011-01-01 to 2012-05-25 (511 days), T2 covers 2012-05-26 to 2012-09-12 (110 days), and T3 covers 2012-09-13 to 2012-12-31 (110 days). The high-demand label is defined by the T1 median $cnt=119$, so later labels do not define the operating point. Demand components and the raw time index are excluded from features; no row is shuffled at any stage. Blind unweighted transfer attains 0.9535 coverage on T3 but 0.0638 empirical error among its 1,898 singleton decisions, above $\beta$. Reweighting with a cross-fitted domain classifier (AUC 0.9985) raises coverage to 0.9708 and lowers empirical error to 0.0483, yet the exact upper bound stays at 0.0581 and the ESS ratio is only 0.082 with 93.3\% of weights clipped. We therefore report a qualified improvement, not a certified deployment: near-perfect domain separability makes the density ratio unstable. The labeled canary gate refuses, and declaring drift explicitly also yields \texttt{NOT\_CERTIFIABLE} with reason \texttt{drift\_detected}; the refusal is the designed behavior of the gate under a known regime change.
+
+\section{Limitations}
+The public datasets are small or moderate and the model is logistic regression. The temporal experiment covers one city's two-year hourly log, not a production stream with concurrent concept drift. The conformal guarantee is marginal and assumes exchangeability within the calibration and evaluation halves. The IHDP probe is a single realization and is reported as a negative/ambiguous result for adjustment. Weighted conformal targets pure covariate shift: it cannot repair a change in $P(Y\mid X)$, and its variance grows as ESS falls. These are mechanism checks on public data, not production coverage.
+
+\section{Reproduction}
+\begin{verbatim}
+cd /path/to/veristack
+make external
+make paper
+\end{verbatim}
+\begin{itemize}
+\item The first command reuses public data cached under \texttt{.external\_data/}.
+\item It writes two files: \texttt{benchmarks/external\_results.json} and \texttt{docs/EXTERNAL\_VALIDITY.md}.
+\item The same command regenerates the tables used here.
+\item The second command compiles this addendum and the main report.
+\item The seed is fixed at 20261201; every number above is recomputed from code rather than transcribed by hand.
+\end{itemize}
+
+\end{document}

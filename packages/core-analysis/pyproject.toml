@@ -1,0 +1,24 @@
+[project]
+name = "veristack-analysis"
+version = "1.0.0"
+description = "Veristack stage 2: evidence-grounded analysis with causal and leakage guardrails."
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+  "pydantic>=2.7",
+  "duckdb>=1.0",
+  "numpy>=1.26",
+  "scipy>=1.11",
+]
+
+[project.urls]
+Homepage = "https://github.com/Jackxiaozhiren/veristack"
+Repository = "https://github.com/Jackxiaozhiren/veristack"
+Issues = "https://github.com/Jackxiaozhiren/veristack/issues"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/veristack_analysis"]

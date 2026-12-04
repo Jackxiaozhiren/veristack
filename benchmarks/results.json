@@ -1,0 +1,120 @@
+{
+  "seed": 20261130,
+  "experiment_1_scan": {
+    "rows": 1000000,
+    "generate_seconds": 0.784,
+    "scan_seconds": 5.655,
+    "scan_seconds_median": 5.655,
+    "scan_seconds_min": 5.54,
+    "scan_seconds_max": 6.315,
+    "scan_seconds_runs": [
+      6.315,
+      5.54,
+      5.655
+    ],
+    "scan_repeats": 3,
+    "peak_rss_mb": 496.0,
+    "overall_score": 93.9,
+    "issue_count": 9,
+    "detector_count": 39,
+    "issue_types": {
+      "uniqueness": 4,
+      "categorical_anomaly": 1,
+      "numeric_outlier": 2,
+      "distribution_anomaly": 2
+    },
+    "injected_anomalies": {
+      "missing": 1000,
+      "invalid": 500,
+      "duplicate": 200
+    },
+    "detected_categories": {
+      "missing": false,
+      "invalid": true,
+      "duplicate": true
+    },
+    "category_recall": 0.666667,
+    "missingness_probe": {
+      "rows": 200,
+      "issue_types": {
+        "missingness": 4,
+        "uniqueness": 2,
+        "categorical_anomaly": 2,
+        "numeric_outlier": 2,
+        "distribution_anomaly": 2
+      },
+      "detected": true
+    }
+  },
+  "experiment_2_guardrails": {
+    "causal_tasks": 200,
+    "associational_tasks": 100,
+    "baseline_causal_claims": 200,
+    "baseline_error_rate": 0.5,
+    "guardrail_intercepted": 100,
+    "guardrail_interception_rate": 1.0,
+    "guardrail_residual_error_rate": 0.0,
+    "causal_tasks_with_confounder_allowed": 100,
+    "associational_tasks_passed": 100,
+    "insights": 1,
+    "traceable_insights": 1,
+    "traceability_rate": 1.0,
+    "critic_verdict": "pass"
+  },
+  "experiment_3_certification": {
+    "beta": 0.05,
+    "calibration_records": 400,
+    "evaluation_records": 200,
+    "softmax_0_9_in_distribution": {
+      "automation_rate": 1.0,
+      "observed_error": 0.0,
+      "error_upper_bound": 0.014867
+    },
+    "softmax_0_9_shifted": {
+      "automation_rate": 1.0,
+      "observed_error": 1.0,
+      "error_upper_bound": 1.0
+    },
+    "softmax_0_9_mild": {
+      "automation_rate": 0.0,
+      "observed_error": 0.0,
+      "error_upper_bound": 1.0
+    },
+    "conformal_in_distribution": {
+      "status": "CERTIFIED",
+      "beta": 0.05,
+      "automation_rate": 1.0,
+      "observed_error": 0.0,
+      "error_upper_bound": 0.014867039231272057,
+      "reason": "ok",
+      "evaluated": 200,
+      "automated": 200,
+      "escalated": 0,
+      "errors": 0
+    },
+    "conformal_shifted": {
+      "status": "NOT_CERTIFIABLE",
+      "beta": 0.05,
+      "automation_rate": 1.0,
+      "observed_error": 1.0,
+      "error_upper_bound": 1.0,
+      "reason": "error_bound_exceeds_beta",
+      "evaluated": 200,
+      "automated": 200,
+      "escalated": 0,
+      "errors": 200
+    },
+    "conformal_mild": {
+      "status": "CERTIFIED",
+      "beta": 0.05,
+      "automation_rate": 0.955,
+      "observed_error": 0.0,
+      "error_upper_bound": 0.015562101543940006,
+      "reason": "ok",
+      "evaluated": 200,
+      "automated": 191,
+      "escalated": 9,
+      "errors": 0
+    }
+  }
+}

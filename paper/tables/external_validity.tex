@@ -1,0 +1,85 @@
+\begin{table}[t]
+\centering
+\caption{External validity: public-data scans.}
+\begin{tabular}{lrrrr}
+\hline
+Dataset & Rows & Issues & Score & Seconds \\
+\hline
+penguins & 344 & 17 & 93.1 & 0.80 \\
+titanic & 891 & 26 & 87.3 & 1.64 \\
+wine & 1,599 & 47 & 94.4 & 2.93 \\
+adult & 32,561 & 35 & 90.4 & 13.11 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Public-data deployment at $\beta=0.05$. Deployed auto is exactly 0 when the gate refuses.}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrlrr}
+\hline
+Dataset & Split & Baseline auto & Baseline error & Status & Deployed auto & Empirical test error \\
+\hline
+titanic & random 60/20/20 & 0.117 & 0.0476 & NOT CERTIFIABLE & 0.000 & N/A \\
+wine & random 60/20/20 & 0.113 & 0.0556 & NOT CERTIFIABLE & 0.000 & N/A \\
+adult\_male\_to\_female & train+calibrate male, evaluate female & 0.663 & 0.0172 & CERTIFIED & 0.860 & 0.0444 \\
+adult\_female\_to\_male & train+calibrate female, evaluate male & 0.511 & 0.0568 & NOT CERTIFIABLE & 0.000 & N/A \\
+\hline
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Diagnostic-only counters for refused or certified candidates. These are not deployed performance.}
+\scriptsize
+\begin{tabular}{lrrr}
+\hline
+Dataset & Candidate coverage & Candidate errors & Diagnostic upper bound \\
+\hline
+titanic & 0.520 & 14 & 0.2253 \\
+wine & 0.447 & 20 & 0.1967 \\
+adult\_male\_to\_female & 0.860 & 411 & 0.0480 \\
+adult\_female\_to\_male & 0.805 & 2514 & 0.1477 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Adult group shift: blind unweighted, blind covariate-weighted and labeled canary modes. A/B decisions use no target labels; error and coverage are post-hoc audits.}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\hline
+Direction & Mode & Auto & Coverage & Empirical error & Bound & Domain AUC & ESS ratio \\
+\hline
+adult\_male\_to\_female & A blind & 0.860 & 0.962 & 0.044 & 0.048 & N/A & N/A \\
+adult\_male\_to\_female & B weighted & 0.879 & 0.958 & 0.048 & 0.052 & 0.926 & 0.206 \\
+adult\_male\_to\_female & C canary & 0.860 & N/A & 0.044 & 0.048 & N/A & N/A \\
+adult\_female\_to\_male & A blind & 0.805 & 0.885 & 0.143 & 0.148 & N/A & N/A \\
+adult\_female\_to\_male & B weighted & 0.787 & 0.892 & 0.138 & 0.142 & 0.928 & 0.180 \\
+adult\_female\_to\_male & C canary & 0.000 & N/A & N/A & 0.148 & N/A & N/A \\
+\hline
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Temporal drift on UCI Bike Sharing (T1/T2/T3 chronological split).}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\hline
+Direction & Mode & Auto & Coverage & Empirical error & Bound & Domain AUC & ESS ratio \\
+\hline
+bike\_sharing\_temporal & A blind & 0.730 & 0.953 & 0.064 & 0.074 & N/A & N/A \\
+bike\_sharing\_temporal & B weighted & 0.606 & 0.971 & 0.048 & 0.058 & 0.998 & 0.082 \\
+bike\_sharing\_temporal & C canary & 0.000 & N/A & N/A & 0.074 & N/A & N/A \\
+\hline
+\end{tabular}}
+\end{table}

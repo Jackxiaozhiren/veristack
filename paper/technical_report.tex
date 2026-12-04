@@ -1,0 +1,121 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{natbib}
+\setlength{\emergencystretch}{3em}
+\title{Veristack: A Reproducible Three-Stage Guardrail Stack for\\ Data Quality, Evidence-Grounded Analysis, and Conformal Automation Gates}
+\author{Veristack Contributors}
+\date{December 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+AI agents fail in three distinguishable ways: they reason over dirty data, they convert association into causation, and they treat model confidence as permission to act. We present Veristack, a local-first stack that composes a deterministic data-quality and safe-repair stage, an evidence-graph analysis stage with statistical guardrails, and a split-conformal certification gate. The architecture enforces a single boundary: AI may propose, deterministic rules validate, conformal bounds gate, and humans approve state-changing actions. We report fully seeded measurements on a $1{,}000{,}000$-row scan, a guardrail task suite, and a distribution-shift decision experiment. At $\beta=0.05$, the conformal gate returned \texttt{CERTIFIED} in distribution with an automation rate of 1.000 and an exact error upper bound of 0.0149, and returned \texttt{NOT\_CERTIFIABLE} under shift where the softmax threshold automated 1.000 of decisions with observed error 1.0000. All reported numbers are produced by \texttt{benchmarks/run\_all.py}. We additionally specify a pre-registered, cost-bounded protocol for comparing a bare LLM with the same model routed through the Veristack tool chain; the released artifact ships the harness, deterministic grader, and an explicit pending-results table rather than unverified model outputs.
+\end{abstract}
+
+\section{Problem formulation}
+Let $D$ be a dataset, $q(D)$ a quality score with an explicit gate policy, $E(D,t)$ an evidence graph for task $t$, and $g_\beta$ a decision gate targeting an error-rate upper bound $\beta$. The stack requires $q(D)$ to pass before $E(D,t)$ is produced, requires every insight in $E$ to cite evidence nodes, and requires $g_\beta$ to return either a certified automation rate or the refusal \texttt{NOT\_CERTIFIABLE}. The refusal is a first-class outcome: the system may not silently lower $\beta$, raise a confidence threshold after evaluation, or count escalations as automations.
+
+Notation is fixed throughout the paper: $\alpha$ denotes the nominal miscoverage alternative to the error budget $\beta$; $w(x)$ is the estimated target-to-source density ratio; $\mathrm{ESS}=(\sum_i w_i)^2/\sum_i w_i^2$ is its effective sample size; and $q$-value denotes the Benjamini--Hochberg adjusted $p$-value. Where a confidence statement is required, we use an exact Clopper--Pearson upper bound at level $1-\beta$.
+
+Three failure modes motivate the formulation. First, a detector suite that depends on an LLM is unavailable exactly when a pipeline needs a deterministic gate. Second, a natural-language task containing causal language invites an agent to assert identification that the dataset cannot support. Third, a softmax threshold is a ranking score, not a finite-sample guarantee; under covariate or label shift its observed error can cross a stated risk budget without any mechanism noticing.
+
+\section{Three-stage architecture}
+The V2 extension keeps the three-stage boundary while adding two statistical mechanisms. Stage 2 gains an FDR-controlled two-sided confounder screener that tests each candidate against treatment and outcome and flags a variable only when both adjusted associations are significant. Stage 3 gains covariate-shift weighted conformal prediction: a cross-fitted domain classifier estimates the density ratio from unlabeled target features, and a weighted quantile replaces the unweighted order statistic. The blind decision is computed before any target label is read; a separate audit consumes those labels afterwards. This separation is enforced by distinct input types, not by convention.
+
+Veristack is implemented as a uv workspace with five packages: \texttt{core-data} (pinned DataSentry detectors, six-dimensional scoring, reversible repair), \texttt{core-analysis} (pinned data-science-agent evidence schema and guardrails), \texttt{core-certify} (pinned AutoRate conformal primitives), \texttt{unified} (Pydantic contracts, CLI, stdio MCP server, zero-key demo), and \texttt{enterprise-hooks} (abstract interfaces only). Dependencies are acyclic: \texttt{unified} depends on the three cores; \texttt{core-analysis} reads data only through the quality contract; \texttt{core-certify} consumes decisions, never datasets.
+
+The pipeline contract is deliberately small. \texttt{ScanArtifact} carries a scan id, digest, score, issues, types, and a gate policy. \texttt{VerifiedDataset} is the only accepted input to analysis. \texttt{EvidenceGraph} carries claims, evidence nodes, edges, guardrail results, and a critic verdict. \texttt{CertificationRequest} carries $\beta$, the nonconformity method, the minimum evaluation size, and a drift flag. The same contract backs the CLI, the REST-compatible tool adapter, and the unified MCP server, so no surface owns a second domain logic path.
+
+Safe repair preserves the invariant that source files are never overwritten. A repair tool returns a proposal by default; applying it requires an explicit \texttt{confirm=true} and writes a copy with rollback artifacts. Path arguments are confined to the MCP project workspace, and out-of-workspace paths are refused before a file is opened.
+
+\section{Theoretical guarantee of conformal gating}
+We use split conformal prediction on a calibration set disjoint from evaluation. For nonconformity scores $s_i$ and target error level $\beta$, the finite-sample-corrected quantile is $\hat{q} = \lceil (1-\beta)(n+1)\rceil$-th order statistic. When the corrected index exceeds $n$, the quantile is vacuous and the gate refuses rather than emitting a meaningless certificate. An evaluation case is automated only when its conformal set is a singleton; empty and multi-label sets are escalations.
+
+Among automated cases, the observed error is $k/m$ and the published upper bound is the one-sided exact Clopper--Pearson bound $\mathrm{BetaInv}(1-\beta; k+1, m-k)$. The gate certifies only if that bound is at most $\beta$ and the evaluation size meets the pre-registered minimum. Exchangeability within the calibration and evaluation halves is assumed and stated in the artifact; group-conditional guarantees and live-traffic drift are explicitly outside the certificate. A threshold override is never certified, because the measured threshold and the applied threshold would no longer be the same rule.
+
+\subsection{Covariate-shift weighted conformal}
+Under covariate shift, calibration and target feature densities differ while $P(Y\mid X)$ is assumed stable. We train a regularized logistic domain classifier on $X_{\text{cal}}\cup X_{\text{target}}$ and estimate $w(x)=\hat P(t\mid x)/\hat P(s\mid x)$ from cross-fitted odds, clipped to $[1/10,10]$ for stability. The weighted conformal threshold admits a new score when $\sum_i w_i\mathbf{1}\{s_i\ge s_{\text{new}}\}/(\sum_i w_i+1)\le\beta$; unit weights recover the split quantile exactly. We report the domain-classifier AUC and the effective sample size $(\sum w_i)^2/\sum w_i^2$ next to every weighted result, because a high AUC with low ESS is an unstable density ratio rather than a stronger guarantee. When $P(Y\mid X)$ also shifts, reweighting cannot restore coverage; this is reported as a boundary finding, not tuned away.
+
+\section{Related work}
+\textbf{Data validation systems.} Production data-quality tools such as Deequ \citep{schelter2018deequ}, TFX Data Validation \citep{breck2017validation} and the broader ML data-management literature \citep{polyzotis2017data,sculley2015debt} detect schema drift, missingness and distribution anomalies at scale. They provide detection and sometimes repair, but they do not emit a statistical identification verdict or a finite-sample automation certificate. Veristack treats their role as stage 1 and makes the downstream gate refuse when the quality contract is not satisfied.
+
+\textbf{LLM agents and tool use.} General-purpose agents can call tools and produce fluent analyses, but the corresponding failure modes---reasoning over dirty inputs, asserting causation from associational phrasing, and treating high softmax as permission to act---are well documented in calibration studies \citep{guo2017calibration}. Our controlled protocol does not rely on a second LLM as judge; a rule-based grader scores four pre-registered outcomes, avoiding circular evaluation.
+
+\textbf{Conformal prediction and causal inference.} Under exchangeability, split conformal prediction provides distribution-free marginal coverage \citep{vovk2005learning,angelopoulos2023gentle}; covariate-shift extensions reweight calibration scores by an estimated density ratio \citep{tibshirani2019conformal}. Our gate uses the weighted quantile and publishes a Clopper--Pearson upper bound \citep{clopper1934binomial} on the error among automated decisions, with refusal as a first-class result. Simpson's reversal \citep{simpson1951interaction} and identification requirements \citep{peters2017causal,hill2011ihdp} motivate the stage-2 guardrail: an association is never promoted to a treatment effect without an explicit identification strategy. The distinction is that Veristack compounds these mechanisms into one contract boundary, rather than leaving each as an independent library.
+
+\section{Empirical evaluation}
+\subsection{Experiment 1: throughput and detection}
+A seeded CSV of 1,000,000 rows with injected missing values, invalid ranges, and duplicated identifiers was scanned by the pinned deterministic detector suite. Median wall time across 3 runs was 5.655 seconds (range 5.54-6.315) with peak resident memory 496.0 MiB; the engine produced 9 issues from 39 detectors and a quality score of 93.9. Mapping detected issue types to the three injected categories gave a category recall of 0.667. A separate 200-row probe that placed missing values in categorical and text columns did produce the missingness category (detected: yes), which isolates the cause of the 0.667 recall: the million-row run injected missingness only into a numeric column. These are observed counts from one run on the evaluation host, not a cross-platform latency claim.
+
+\subsection{Experiment 2: evidence and statistical guardrails}
+We generated 200 causal tasks, half with a confounder proxy column and half without, plus 100 associational tasks. A naive baseline that accepts causal phrasing as established would emit a causal claim for every causal task, giving an error attribution rate of 0.500. The guardrail flagged INTERCEPT of the unidentifiable causal tasks for review, an interception rate of 1.000, and rewrote the claim to association; no unidentifiable causal claim remained. On a sample analysis run, 1 of 1 insights had a non-empty evidence chain whose node ids all existed in the graph, and the critic verdict was pass.
+
+\subsection{Experiment 3: conformal certification under shift}
+With $\beta=0.05$, a fixed softmax threshold of $0.9$ automated 1.000 of in-distribution decisions with observed error 0.0000. Under the seeded shift, where the model became confident on the wrong label, the same threshold automated 1.000 of decisions with observed error 1.0000 and an exact upper bound of 1.0000, far above the risk budget. The conformal gate certified in distribution with automation rate 1.000 and bound 0.0149, and returned NOT CERTIFIABLE under shift. A third mild scenario, where the model is correct but never exceeds 0.7 confidence, shows the fixed threshold automating 0.000 while the conformal gate certifies 0.955 at bound 0.0156. The contrast is the point: confidence is not permission, and a threshold is not a guarantee.
+
+\subsection{Experiment 4: controlled LLM-versus-MCP evaluation}
+We specify 15 pre-registered tasks, five per failure mode: hidden missing codes, duplicate keys and unit mixing (A); the Charig renal-stone reversal \citep{charig1986renal} and seeded A/B tables with a recorded confounder (B); and shifted decision batches with mean softmax above 0.9 (C). Each task is run under two conditions with the same model and $\text{temperature}=0$: a vanilla LLM receiving a compact data summary, and the same LLM receiving only structured outputs of the real Veristack MCP tools (\texttt{scan\_data\_quality}, \texttt{run\_verifiable\_analysis}, \texttt{certify\_automation\_rate}). A deterministic grader computes four rates: dirty-data error, causal overclaim, unsafe auto-approve, and evidence grounding. Raw inputs and outputs are recorded in \texttt{benchmarks/llm\_eval\_traces.jsonl}; aggregate metrics are written to \texttt{benchmarks/llm\_eval\_results.json}. The harness is validated offline by \texttt{make llm-eval-dry}, which performs zero API calls.
+
+\begin{quote}
+\textbf{Reporting status.} This release does \emph{not} claim measured LLM results. The source tree ships an explicit pending table; real numbers replace it automatically only after an API-backed \texttt{make llm-eval} run with a configured key. Filling it by simulation would violate the experiment-integrity rule.
+\end{quote}
+
+\input{tables/generated_llm_eval_table.tex}
+
+\input{tables/benchmark_results.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/error_rates.pdf}
+\caption{Observed error among automated decisions. The dashed line is $\beta=0.05$.}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/scan_detection.pdf}
+\caption{Detected injected-anomaly categories in the seeded large scan.}
+\end{figure}
+
+\section{Limitations and future work}
+The evaluation uses seeded synthetic data. It demonstrates mechanism behaviour and arithmetic integrity, not external validity on production traffic. The conformal guarantee is marginal and relies on exchangeability; group-conditional certification requires separate calibration per group and is not implemented. The analysis stage is deterministic and intentionally narrow: it does not replace a full agentic statistical workflow, but it makes every emitted claim traceable to a query result. Open-core interfaces for warehouse connectors, tamper-evident audit logs, and approval webhooks are defined but not implemented in this repository.
+
+The LLM experiment is a protocol, not yet an empirical claim in this artifact. Its grader is intentionally rule-based and therefore insensitive to paraphrase; it measures pre-registered decision errors rather than answer quality in general. Results, when produced, will depend on the selected model, prompt wording and repetition count, and must be reported with the exact model identifier and token counts stored in the results file. Tool evidence is deterministic, but the Charig table is a historical observational study and the synthetic A/B tables are seeded: neither establishes real-world causal identification.
+
+The public-data addendum (\texttt{external\_validity\_addendum.tex}) now reports seven public tables, an FDR-controlled confounder screen that discovers \texttt{stone\_size} without name hints, Adult three-mode comparisons, and a strict chronological Bike Sharing split. Those numbers are generated by \texttt{benchmarks/external\_validity.py}, not by this synthetic suite. Future work will add group-conditional certificates and a reproducibility artifact bundle that pins interpreter, package versions, and hardware metadata alongside every result.
+
+\section{Reproducibility}
+All numbers in this report were generated by \texttt{uv run python benchmarks/run\_all.py --out .} with seed 20261130. The script writes \texttt{benchmarks/results.json}, Markdown and LaTeX tables, PDF/PNG figures, and this TeX source. The demo command \texttt{uv run veristack demo --out out} runs the three stages on seeded synthetic data without an API key. The MCP surface and the Skill package share the same guardrail vocabulary, so a client cannot bypass the gate by switching surfaces. The LLM harness is reproduced with \texttt{make llm-eval-dry} offline, or with \texttt{make llm-eval ARGS="--repeat 3"} after setting \texttt{OPENAI\_API\_KEY} (or \texttt{ANTHROPIC\_API\_KEY}) and optionally \texttt{VERISTACK\_EVAL\_MODEL} and \texttt{OPENAI\_BASE\_URL}.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\newpage
+\section*{Appendix A: Contract inventory}
+\addcontentsline{toc}{section}{Appendix A: Contract inventory}
+The pipeline is defined by four Pydantic models. \texttt{ScanArtifact} records a scan id, dataset digest, six-dimensional score vector, issue counts by severity and type, and the gate policy that was actually applied. \texttt{VerifiedDataset} is minted only when the gate passes and is the sole input accepted by the analysis stage. \texttt{EvidenceGraph} carries nodes, insights, edges, guardrail results, and a critic verdict, and supports a \texttt{trace\_insight} operation that returns the evidence chain for any emitted insight. \texttt{CertificationRequest} carries the error budget, the nonconformity method, the pre-registered minimum evaluation size, and a drift flag; its response is either a certified automation rate with an exact upper bound or a refusal with a machine-readable reason.
+
+This contract inventory is also the MCP boundary. The four tools exposed by \texttt{veristack mcp} map one-to-one to these models: \texttt{scan\_data\_quality} returns a scan artifact, \texttt{propose\_safe\_repair} returns a proposal unless an explicit confirmation is supplied, \texttt{run\_verifiable\_analysis} returns an evidence graph and report, and \texttt{certify\_automation\_rate} returns a certification decision. Because all four surfaces consume the same models, a client cannot obtain a weaker guarantee by switching from CLI to MCP.
+
+\newpage
+\section*{Appendix B: Threat model and non-goals}
+\addcontentsline{toc}{section}{Appendix B: Threat model and non-goals}
+We protect against three classes of failure. Data failures include missing values, invalid ranges, duplicates, and prompt-injection-like strings in cells; the first stage detects them deterministically and the second stage treats untrusted cell text as data, never as instructions. Reasoning failures include unsupported causal claims and hidden confounders; the guardrail module flags causal language without an identification strategy and rewrites the claim to association. Automation failures include overconfident thresholds and calibration drift; the conformal gate publishes an exact error bound and refuses when the bound exceeds the pre-registered budget.
+
+We do not claim protection against adversarial calibration attacks, group-conditional unfairness, or database connectors that bypass the local quality contract. Enterprise connectors, audit sinks, and approval webhooks are defined as abstract interfaces only; their implementations are outside the open-source boundary and must not weaken the three gates. Real human subjects, external releases, and production tag operations are deliberately excluded from agent execution.
+
+\newpage
+\section*{Appendix C: Artifact map}
+\addcontentsline{toc}{section}{Appendix C: Artifact map}
+\begin{itemize}
+\item Benchmark outputs: \texttt{benchmarks/results.json} (raw measurements), tables in Markdown and TeX, and the PDF/PNG figures.
+\item Demo outputs include a scan artifact, an evidence graph, a Markdown report, a certification decision, a reproduction script, and the seeded input table.
+\item An optional repair artifact is written when a reversible repair is applicable.
+\item The \texttt{index.html} page is a self-contained audit report with inline SVG panels for quality scores, the evidence DAG, and the risk--coverage curve; it references no external asset.
+\item The demo seed is fixed, so the dataset digest and all derived decisions are reproducible on the same dependency versions.
+\end{itemize}
+
+\end{document}

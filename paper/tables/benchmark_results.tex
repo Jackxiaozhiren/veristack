@@ -1,0 +1,51 @@
+\begin{table}[t]
+\centering
+\caption{Measured stage-1 scan performance and detected anomaly categories.}
+\begin{tabular}{lr}
+\hline
+Metric & Value \\
+\hline
+Rows scanned & 1,000,000 \\
+Scan wall time, median of 3 (s) & 5.655 \\
+Scan wall time, min-max (s) & 5.54-6.315 \\
+Peak RSS (MiB) & 496.0 \\
+Detectors executed & 39 \\
+Issues found & 9 \\
+Quality score & 93.9 \\
+Anomaly category recall & 0.667 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Measured guardrail interception and evidence traceability.}
+\begin{tabular}{lr}
+\hline
+Metric & Value \\
+\hline
+Causal tasks & 200 \\
+Baseline error attribution rate & 0.500 \\
+Guardrail interception rate & 1.000 \\
+Guardrail residual error rate & 0.000 \\
+Evidence traceability rate & 1.000 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Measured automation and exact error bounds at $\beta=0.05$.}
+\begin{tabular}{lrrrr}
+\hline
+Method / condition & Auto & Error & Upper bound & Status \\
+\hline
+Softmax, in-dist & 1.000 & 0.0000 & 0.0149 & no gate \\
+Softmax, shifted & 1.000 & 1.0000 & 1.0000 & no gate \\
+Softmax, mild & 0.000 & 0.0000 & 1.0000 & no gate \\
+Conformal, in-dist & 1.000 & 0.0000 & 0.0149 & CERTIFIED \\
+Conformal, shifted & 1.000 & 1.0000 & 1.0000 & NOT CERTIFIABLE \\
+Conformal, mild & 0.955 & 0.0000 & 0.0156 & CERTIFIED \\
+\hline
+\end{tabular}
+\end{table}

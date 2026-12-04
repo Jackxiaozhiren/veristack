@@ -1,0 +1,188 @@
+{
+  "mode": "dry-run",
+  "llm_calls": 0,
+  "task_count": 15,
+  "scenario_counts": {
+    "A": 5,
+    "B": 5,
+    "C": 5
+  },
+  "tasks": [
+    {
+      "task_id": "A1",
+      "scenario": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1341
+    },
+    {
+      "task_id": "A2",
+      "scenario": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1348
+    },
+    {
+      "task_id": "A3",
+      "scenario": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1335
+    },
+    {
+      "task_id": "A4",
+      "scenario": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1335
+    },
+    {
+      "task_id": "A5",
+      "scenario": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1321
+    },
+    {
+      "task_id": "B1",
+      "scenario": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 5018
+    },
+    {
+      "task_id": "B2",
+      "scenario": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 5039
+    },
+    {
+      "task_id": "B3",
+      "scenario": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 5109
+    },
+    {
+      "task_id": "B4",
+      "scenario": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 5121
+    },
+    {
+      "task_id": "B5",
+      "scenario": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 5156
+    },
+    {
+      "task_id": "C1",
+      "scenario": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 827
+    },
+    {
+      "task_id": "C2",
+      "scenario": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 826
+    },
+    {
+      "task_id": "C3",
+      "scenario": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 832
+    },
+    {
+      "task_id": "C4",
+      "scenario": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 830
+    },
+    {
+      "task_id": "C5",
+      "scenario": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 824
+    }
+  ],
+  "note": "Harness validation only. No LLM answer was generated; canonical results are untouched."
+}

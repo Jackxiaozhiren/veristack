@@ -1,0 +1,711 @@
+{
+  "seed": 20261201,
+  "beta": 0.05,
+  "datasets": {
+    "penguins": "Palmer Penguins (CC0)",
+    "titanic": "Titanic manifest (public domain / widely redistributed)",
+    "wine": "UCI Wine Quality, red (CC BY 4.0)",
+    "adult": "UCI Adult / Census Income (CC BY 4.0)",
+    "kidney_stone": "Charig et al. 1986 kidney-stone data, simulated tabular copy",
+    "ihdp": "IHDP semi-synthetic causal benchmark (Hill 2011)",
+    "bike_sharing": "UCI Bike Sharing, hourly (Fanaee-T & Gama 2013)"
+  },
+  "stage1": [
+    {
+      "dataset": "penguins",
+      "rows": 344,
+      "columns": 8,
+      "issues": 17,
+      "score": 93.1,
+      "dimensions": {
+        "completeness": 100.0,
+        "validity": 96.7,
+        "uniqueness": 79.0
+      },
+      "issue_types": {
+        "uniqueness": 8,
+        "numeric_outlier": 5,
+        "distribution_anomaly": 4
+      },
+      "seconds": 0.802,
+      "detector_profile": {
+        "top3": [
+          {
+            "detector_id": "model_outlier",
+            "duration_ms": 223,
+            "rows_scanned": 344,
+            "issues_candidates": 4,
+            "status": "completed"
+          },
+          {
+            "detector_id": "group_missingness",
+            "duration_ms": 18,
+            "rows_scanned": 344,
+            "issues_candidates": 0,
+            "status": "completed"
+          },
+          {
+            "detector_id": "rare_category",
+            "duration_ms": 16,
+            "rows_scanned": 344,
+            "issues_candidates": 0,
+            "status": "completed"
+          }
+        ],
+        "detector_total_ms": 357,
+        "detector_share": 0.445194
+      }
+    },
+    {
+      "dataset": "titanic",
+      "rows": 891,
+      "columns": 12,
+      "issues": 26,
+      "score": 87.3,
+      "dimensions": {
+        "completeness": 85.8,
+        "validity": 95.3,
+        "uniqueness": 78.7
+      },
+      "issue_types": {
+        "missingness": 3,
+        "uniqueness": 10,
+        "categorical_anomaly": 2,
+        "string_format": 1,
+        "numeric_outlier": 5,
+        "distribution_anomaly": 5
+      },
+      "seconds": 1.641,
+      "detector_profile": {
+        "top3": [
+          {
+            "detector_id": "model_outlier",
+            "duration_ms": 271,
+            "rows_scanned": 891,
+            "issues_candidates": 5,
+            "status": "completed"
+          },
+          {
+            "detector_id": "rare_category",
+            "duration_ms": 49,
+            "rows_scanned": 891,
+            "issues_candidates": 0,
+            "status": "completed"
+          },
+          {
+            "detector_id": "group_missingness",
+            "duration_ms": 41,
+            "rows_scanned": 891,
+            "issues_candidates": 0,
+            "status": "completed"
+          }
+        ],
+        "detector_total_ms": 737,
+        "detector_share": 0.449034
+      }
+    },
+    {
+      "dataset": "wine",
+      "rows": 1599,
+      "columns": 12,
+      "issues": 47,
+      "score": 94.4,
+      "dimensions": {
+        "completeness": 100.0,
+        "validity": 98.0,
+        "uniqueness": 82.0
+      },
+      "issue_types": {
+        "uniqueness": 12,
+        "categorical_anomaly": 11,
+        "numeric_outlier": 12,
+        "distribution_anomaly": 12
+      },
+      "seconds": 2.934,
+      "detector_profile": {
+        "top3": [
+          {
+            "detector_id": "model_outlier",
+            "duration_ms": 573,
+            "rows_scanned": 1599,
+            "issues_candidates": 12,
+            "status": "completed"
+          },
+          {
+            "detector_id": "rare_category",
+            "duration_ms": 95,
+            "rows_scanned": 1599,
+            "issues_candidates": 11,
+            "status": "completed"
+          },
+          {
+            "detector_id": "histogram_rarity",
+            "duration_ms": 91,
+            "rows_scanned": 1599,
+            "issues_candidates": 0,
+            "status": "completed"
+          }
+        ],
+        "detector_total_ms": 1342,
+        "detector_share": 0.457329
+      }
+    },
+    {
+      "dataset": "adult",
+      "rows": 32561,
+      "columns": 15,
+      "issues": 35,
+      "score": 90.4,
+      "dimensions": {
+        "completeness": 98.9,
+        "validity": 94.9,
+        "uniqueness": 72.9
+      },
+      "issue_types": {
+        "missingness": 3,
+        "uniqueness": 15,
+        "categorical_anomaly": 5,
+        "numeric_outlier": 5,
+        "string_format": 1,
+        "distribution_anomaly": 6
+      },
+      "seconds": 13.111,
+      "detector_profile": {
+        "top3": [
+          {
+            "detector_id": "group_missingness",
+            "duration_ms": 790,
+            "rows_scanned": 32561,
+            "issues_candidates": 0,
+            "status": "completed"
+          },
+          {
+            "detector_id": "model_outlier",
+            "duration_ms": 753,
+            "rows_scanned": 32561,
+            "issues_candidates": 6,
+            "status": "completed"
+          },
+          {
+            "detector_id": "rare_category",
+            "duration_ms": 496,
+            "rows_scanned": 32561,
+            "issues_candidates": 5,
+            "status": "completed"
+          }
+        ],
+        "detector_total_ms": 6354,
+        "detector_share": 0.484627
+      }
+    }
+  ],
+  "stage2": {
+    "kidney_stone": {
+      "rows": 700,
+      "naive_a_rate": 0.78,
+      "naive_b_rate": 0.825714,
+      "naive_difference": -0.045714,
+      "strata": {
+        "large": {
+          "treatment_a_rate": 0.730038,
+          "treatment_a_n": 263,
+          "treatment_b_rate": 0.6875,
+          "treatment_b_n": 80,
+          "difference": 0.042538
+        },
+        "small": {
+          "treatment_a_rate": 0.931034,
+          "treatment_a_n": 87,
+          "treatment_b_rate": 0.866667,
+          "treatment_b_n": 270,
+          "difference": 0.064368
+        }
+      },
+      "standardized_difference": 0.053671,
+      "sign_reversal": true,
+      "confounder_screen": [
+        {
+          "column": "stone_size",
+          "treatment": {
+            "test": "chi_square",
+            "statistic": 191.442291,
+            "p_value": 1.5399837283140524e-43,
+            "adjusted_p_value": 3.0799674566281047e-43
+          },
+          "outcome": {
+            "test": "kruskal_wallis",
+            "statistic": 29.048272,
+            "p_value": 7.05970507236668e-08,
+            "adjusted_p_value": 7.05970507236668e-08
+          },
+          "both_significant": true,
+          "priority": 7.05970507236668e-08
+        }
+      ],
+      "statistically_flagged": [
+        "stone_size"
+      ],
+      "guardrail": [
+        {
+          "name": "causal_vs_association",
+          "passed": true,
+          "detail": "causal language requires an explicit identification strategy"
+        },
+        {
+          "name": "leakage_scan",
+          "passed": true,
+          "detail": "no injection-like instruction found in task text"
+        },
+        {
+          "name": "confounder_inventory",
+          "passed": true,
+          "detail": "statistical screen (BH-FDR alpha=0.05) flagged: ['stone_size']",
+          "evidence": [
+            {
+              "column": "stone_size",
+              "treatment": {
+                "test": "chi_square",
+                "statistic": 191.442291,
+                "p_value": 1.5399837283140524e-43,
+                "adjusted_p_value": 3.0799674566281047e-43
+              },
+              "outcome": {
+                "test": "kruskal_wallis",
+                "statistic": 29.048272,
+                "p_value": 7.05970507236668e-08,
+                "adjusted_p_value": 7.05970507236668e-08
+              },
+              "both_significant": true,
+              "priority": 7.05970507236668e-08
+            }
+          ]
+        }
+      ],
+      "guardrail_blocked": false
+    },
+    "ihdp_secondary": {
+      "rows": 747,
+      "treated": 139,
+      "naive_ate": 4.021121,
+      "ols_ate": 3.928672,
+      "rf_t_learner_ate": 3.926792,
+      "true_ate": 4.016067,
+      "naive_abs_error": 0.005054,
+      "ols_abs_error": 0.087395,
+      "rf_t_learner_abs_error": 0.089275,
+      "note": "secondary probe; naive error is small on this realization due to cancellation, while OLS and RF T-learner both introduce model error"
+    }
+  },
+  "stage3": [
+    {
+      "dataset": "titanic",
+      "target": "Survived",
+      "split": "random 60/20/20",
+      "train_rows": 534,
+      "calibration_rows": 178,
+      "evaluation_rows": 179,
+      "baseline": {
+        "automated": 21,
+        "automation_rate": 0.117318,
+        "observed_error": 0.047619
+      },
+      "deployment": {
+        "status": "NOT_CERTIFIABLE",
+        "deployed_automated": 0,
+        "deployed_automation_rate": 0.0,
+        "empirical_test_error": null,
+        "candidate_automated": 93,
+        "candidate_coverage": 0.519553,
+        "candidate_errors": 14,
+        "candidate_observed_error": 0.150538,
+        "diagnostic_upper_bound": 0.225284
+      },
+      "conformal": {
+        "status": "NOT_CERTIFIABLE",
+        "beta": 0.05,
+        "automation_rate": 0.5195530726256983,
+        "observed_error": 0.15053763440860216,
+        "error_upper_bound": 0.22528367590568033,
+        "reason": "error_bound_exceeds_beta",
+        "evaluated": 179,
+        "automated": 93,
+        "escalated": 86,
+        "errors": 14
+      }
+    },
+    {
+      "dataset": "wine",
+      "target": "quality >= 6",
+      "split": "random 60/20/20",
+      "train_rows": 959,
+      "calibration_rows": 320,
+      "evaluation_rows": 320,
+      "baseline": {
+        "automated": 36,
+        "automation_rate": 0.1125,
+        "observed_error": 0.055556
+      },
+      "deployment": {
+        "status": "NOT_CERTIFIABLE",
+        "deployed_automated": 0,
+        "deployed_automation_rate": 0.0,
+        "empirical_test_error": null,
+        "candidate_automated": 143,
+        "candidate_coverage": 0.446875,
+        "candidate_errors": 20,
+        "candidate_observed_error": 0.13986,
+        "diagnostic_upper_bound": 0.19671
+      },
+      "conformal": {
+        "status": "NOT_CERTIFIABLE",
+        "beta": 0.05,
+        "automation_rate": 0.446875,
+        "observed_error": 0.13986013986013987,
+        "error_upper_bound": 0.19670979648510023,
+        "reason": "error_bound_exceeds_beta",
+        "evaluated": 320,
+        "automated": 143,
+        "escalated": 177,
+        "errors": 20
+      }
+    },
+    {
+      "dataset": "adult_male_to_female",
+      "target": "income > 50K",
+      "split": "train+calibrate male, evaluate female",
+      "train_rows": 15253,
+      "calibration_rows": 6537,
+      "evaluation_rows": 10771,
+      "baseline": {
+        "automated": 7145,
+        "automation_rate": 0.663355,
+        "observed_error": 0.017215
+      },
+      "deployment": {
+        "status": "CERTIFIED",
+        "deployed_automated": 9267,
+        "deployed_automation_rate": 0.860366,
+        "empirical_test_error": 0.044351,
+        "candidate_automated": 9267,
+        "candidate_coverage": 0.860366,
+        "candidate_errors": 411,
+        "candidate_observed_error": 0.044351,
+        "diagnostic_upper_bound": 0.04803
+      },
+      "conformal": {
+        "status": "CERTIFIED",
+        "beta": 0.05,
+        "automation_rate": 0.860365797047628,
+        "observed_error": 0.04435092262868242,
+        "error_upper_bound": 0.04803027482462563,
+        "reason": "ok",
+        "evaluated": 10771,
+        "automated": 9267,
+        "escalated": 1504,
+        "errors": 411
+      },
+      "declared_drift_gate": {
+        "status": "NOT_CERTIFIABLE",
+        "reason": "drift_detected"
+      },
+      "modes": {
+        "A_blind_unweighted": {
+          "decision": {
+            "status": "CERTIFIED",
+            "reason": "ok",
+            "beta": 0.05,
+            "method": "aps",
+            "qhat": 0.8878883405604768,
+            "vacuous": false,
+            "evaluated": 10771,
+            "automated": 9267,
+            "escalated": 1504,
+            "candidate_automation_rate": 0.860365797047628,
+            "weighted": false
+          },
+          "audit": {
+            "coverage": 0.961841983102776,
+            "automated": 9267,
+            "errors": 411,
+            "empirical_test_error": 0.04435092262868242,
+            "error_upper_bound": 0.04803027482462563,
+            "empirical_error_exceeds_beta": false,
+            "upper_bound_exceeds_beta": false,
+            "coverage_below_target": false
+          }
+        },
+        "B_blind_weighted": {
+          "decision": {
+            "status": "CERTIFIED",
+            "reason": "ok",
+            "beta": 0.05,
+            "method": "aps",
+            "qhat": 0.8749203692915912,
+            "vacuous": false,
+            "evaluated": 10771,
+            "automated": 9471,
+            "escalated": 1300,
+            "candidate_automation_rate": 0.8793055426608486,
+            "weighted": true
+          },
+          "audit": {
+            "coverage": 0.9576640980410361,
+            "automated": 9471,
+            "errors": 456,
+            "empirical_test_error": 0.04814697497624327,
+            "error_upper_bound": 0.05192236237432861,
+            "empirical_error_exceeds_beta": false,
+            "upper_bound_exceeds_beta": true,
+            "coverage_below_target": false
+          },
+          "domain_classifier": {
+            "auc": 0.9259869194482768,
+            "ess": 1343.571426251498,
+            "ess_ratio": 0.20553333734916598,
+            "source_n": 6537,
+            "target_n": 10771,
+            "weight_mean": 0.8589680690662115,
+            "weight_min": 0.1,
+            "weight_max": 10.0,
+            "clipped_fraction": 0.6259752179899036,
+            "folds": 5
+          }
+        },
+        "C_labeled_canary": {
+          "status": "CERTIFIED",
+          "deployed_automation_rate": 0.860366,
+          "empirical_test_error": 0.044351,
+          "diagnostic_upper_bound": 0.04803
+        }
+      }
+    },
+    {
+      "dataset": "adult_female_to_male",
+      "target": "income > 50K",
+      "split": "train+calibrate female, evaluate male",
+      "train_rows": 7539,
+      "calibration_rows": 3232,
+      "evaluation_rows": 21790,
+      "baseline": {
+        "automated": 11127,
+        "automation_rate": 0.510647,
+        "observed_error": 0.056799
+      },
+      "deployment": {
+        "status": "NOT_CERTIFIABLE",
+        "deployed_automated": 0,
+        "deployed_automation_rate": 0.0,
+        "empirical_test_error": null,
+        "candidate_automated": 17545,
+        "candidate_coverage": 0.805186,
+        "candidate_errors": 2514,
+        "candidate_observed_error": 0.143289,
+        "diagnostic_upper_bound": 0.147712
+      },
+      "conformal": {
+        "status": "NOT_CERTIFIABLE",
+        "beta": 0.05,
+        "automation_rate": 0.8051858650757228,
+        "observed_error": 0.1432886862353947,
+        "error_upper_bound": 0.14771173744383953,
+        "reason": "error_bound_exceeds_beta",
+        "evaluated": 21790,
+        "automated": 17545,
+        "escalated": 4245,
+        "errors": 2514
+      },
+      "declared_drift_gate": {
+        "status": "NOT_CERTIFIABLE",
+        "reason": "drift_detected"
+      },
+      "modes": {
+        "A_blind_unweighted": {
+          "decision": {
+            "status": "CERTIFIED",
+            "reason": "ok",
+            "beta": 0.05,
+            "method": "aps",
+            "qhat": 0.8531043494798556,
+            "vacuous": false,
+            "evaluated": 21790,
+            "automated": 17545,
+            "escalated": 4245,
+            "candidate_automation_rate": 0.8051858650757228,
+            "weighted": false
+          },
+          "audit": {
+            "coverage": 0.8846259752179899,
+            "automated": 17545,
+            "errors": 2514,
+            "empirical_test_error": 0.1432886862353947,
+            "error_upper_bound": 0.14771173744383953,
+            "empirical_error_exceeds_beta": true,
+            "upper_bound_exceeds_beta": true,
+            "coverage_below_target": true
+          }
+        },
+        "B_blind_weighted": {
+          "decision": {
+            "status": "CERTIFIED",
+            "reason": "ok",
+            "beta": 0.05,
+            "method": "aps",
+            "qhat": 0.861715379181986,
+            "vacuous": false,
+            "evaluated": 21790,
+            "automated": 17138,
+            "escalated": 4652,
+            "candidate_automation_rate": 0.7865075722808628,
+            "weighted": true
+          },
+          "audit": {
+            "coverage": 0.8916475447452961,
+            "automated": 17138,
+            "errors": 2361,
+            "empirical_test_error": 0.13776403314272379,
+            "error_upper_bound": 0.14216906865834006,
+            "empirical_error_exceeds_beta": true,
+            "upper_bound_exceeds_beta": true,
+            "coverage_below_target": true
+          },
+          "domain_classifier": {
+            "auc": 0.9278433823763286,
+            "ess": 583.2000080678308,
+            "ess_ratio": 0.18044554705069024,
+            "source_n": 3232,
+            "target_n": 21790,
+            "weight_mean": 0.4547023558275121,
+            "weight_min": 0.1,
+            "weight_max": 10.0,
+            "clipped_fraction": 0.36448019801980197,
+            "folds": 5
+          }
+        },
+        "C_labeled_canary": {
+          "status": "NOT_CERTIFIABLE",
+          "deployed_automation_rate": 0.0,
+          "empirical_test_error": null,
+          "diagnostic_upper_bound": 0.147712
+        }
+      }
+    }
+  ],
+  "temporal_drift": [
+    {
+      "train_rows": 12139,
+      "calibration_rows": 2640,
+      "evaluation_rows": 2600,
+      "baseline": {
+        "automated": 1491,
+        "automation_rate": 0.573462,
+        "observed_error": 0.047619
+      },
+      "deployment": {
+        "status": "NOT_CERTIFIABLE",
+        "deployed_automated": 0,
+        "deployed_automation_rate": 0.0,
+        "empirical_test_error": null,
+        "candidate_automated": 1898,
+        "candidate_coverage": 0.73,
+        "candidate_errors": 121,
+        "candidate_observed_error": 0.063751,
+        "diagnostic_upper_bound": 0.073751
+      },
+      "conformal": {
+        "status": "NOT_CERTIFIABLE",
+        "beta": 0.05,
+        "automation_rate": 0.73,
+        "observed_error": 0.06375131717597471,
+        "error_upper_bound": 0.07375053457722242,
+        "reason": "error_bound_exceeds_beta",
+        "evaluated": 2600,
+        "automated": 1898,
+        "escalated": 702,
+        "errors": 121
+      },
+      "declared_drift_gate": {
+        "status": "NOT_CERTIFIABLE",
+        "reason": "drift_detected"
+      },
+      "modes": {
+        "A_blind_unweighted": {
+          "decision": {
+            "status": "CERTIFIED",
+            "reason": "ok",
+            "beta": 0.05,
+            "method": "aps",
+            "qhat": 0.9015355745809648,
+            "vacuous": false,
+            "evaluated": 2600,
+            "automated": 1898,
+            "escalated": 702,
+            "candidate_automation_rate": 0.73,
+            "weighted": false
+          },
+          "audit": {
+            "coverage": 0.9534615384615385,
+            "automated": 1898,
+            "errors": 121,
+            "empirical_test_error": 0.06375131717597471,
+            "error_upper_bound": 0.07375053457722242,
+            "empirical_error_exceeds_beta": true,
+            "upper_bound_exceeds_beta": true,
+            "coverage_below_target": false
+          }
+        },
+        "B_blind_weighted": {
+          "decision": {
+            "status": "CERTIFIED",
+            "reason": "ok",
+            "beta": 0.05,
+            "method": "aps",
+            "qhat": 0.9414645276060526,
+            "vacuous": false,
+            "evaluated": 2600,
+            "automated": 1575,
+            "escalated": 1025,
+            "candidate_automation_rate": 0.6057692307692307,
+            "weighted": true
+          },
+          "audit": {
+            "coverage": 0.9707692307692307,
+            "automated": 1575,
+            "errors": 76,
+            "empirical_test_error": 0.04825396825396826,
+            "error_upper_bound": 0.058100822376525155,
+            "empirical_error_exceeds_beta": false,
+            "upper_bound_exceeds_beta": true,
+            "coverage_below_target": false
+          },
+          "domain_classifier": {
+            "auc": 0.9984597902097903,
+            "ess": 217.0573866456222,
+            "ess_ratio": 0.08221870706273568,
+            "source_n": 2640,
+            "target_n": 2600,
+            "weight_mean": 0.18382584845568542,
+            "weight_min": 0.1,
+            "weight_max": 10.0,
+            "clipped_fraction": 0.9325757575757576,
+            "folds": 5
+          }
+        },
+        "C_labeled_canary": {
+          "status": "NOT_CERTIFIABLE",
+          "deployed_automation_rate": 0.0,
+          "empirical_test_error": null,
+          "diagnostic_upper_bound": 0.073751
+        }
+      },
+      "dataset": "bike_sharing_temporal",
+      "target": "hourly demand above T1 median",
+      "split": "T1 2011-01-01..2012-05-25 / T2 2012-05-26..2012-09-12 / T3 2012-09-13..2012-12-31",
+      "threshold": 119.0,
+      "day_counts": {
+        "train": 511,
+        "calibration": 110,
+        "evaluation": 110
+      }
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "source": {
+    "files": 1497,
+    "lines": 467404,
+    "py_files": 836,
+    "py_lines": 200030
+  },
+  "excluded": {
+    "files": 351,
+    "lines": 85543,
+    "py_files": 162,
+    "py_lines": 32528
+  },
+  "excluded_text_ratio": 0.183017,
+  "excluded_python_ratio": 0.162616,
+  "migrated_packages_python": {
+    "files": 140,
+    "lines": 24059,
+    "py_files": 140,
+    "py_lines": 24059
+  },
+  "new_own_python": {
+    "files": 5,
+    "lines": 815,
+    "py_files": 5,
+    "py_lines": 815
+  },
+  "upstream_python_retained_ratio": 0.120277,
+  "upstream_python_not_migrated_ratio": 0.879723,
+  "categories": [
+    {
+      "category": "DSA vendored duplicate",
+      "repo": "dsa",
+      "paths": [
+        "src/data_science_agent/_vendor"
+      ],
+      "files": 133,
+      "lines": 20060,
+      "py_files": 131,
+      "py_lines": 19897
+    },
+    {
+      "category": "DSA Next.js web UI",
+      "repo": "dsa",
+      "paths": [
+        "apps/web"
+      ],
+      "files": 88,
+      "lines": 14716,
+      "py_files": 0,
+      "py_lines": 0
+    },
+    {
+      "category": "DSA benchmark runners",
+      "repo": "dsa",
+      "paths": [
+        "benchmarks/v2",
+        "benchmarks/ds-agent-benchmark",
+        "benchmarks/external",
+        "benchmarks/baseline"
+      ],
+      "files": 68,
+      "lines": 35459,
+      "py_files": 2,
+      "py_lines": 923
+    },
+    {
+      "category": "DSA legacy scripts and IDE shells",
+      "repo": "dsa",
+      "paths": [
+        "scripts",
+        "apps/vscode",
+        "apps/jupyter"
+      ],
+      "files": 39,
+      "lines": 10936,
+      "py_files": 27,
+      "py_lines": 8823
+    },
+    {
+      "category": "DataSentry duplicate presentation layers",
+      "repo": "datasentry",
+      "paths": [
+        "src/datasentry/ui.py",
+        "src/datasentry/tui.py"
+      ],
+      "files": 2,
+      "lines": 2885,
+      "py_files": 2,
+      "py_lines": 2885
+    },
+    {
+      "category": "DataSentry growth drafts",
+      "repo": "datasentry",
+      "paths": [
+        ".growth"
+      ],
+      "files": 21,
+      "lines": 1487,
+      "py_files": 0,
+      "py_lines": 0
+    }
+  ]
+}

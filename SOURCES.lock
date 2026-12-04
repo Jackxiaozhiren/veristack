@@ -1,0 +1,17 @@
+{
+  "datasentry": {
+    "repo": "/Users/jackson/datasentry",
+    "commit": "e4ea52b8b5e8",
+    "remote": "https://github.com/Jackxiaozhiren/datasentry.git"
+  },
+  "dsa": {
+    "repo": "/Users/jackson/Data agent",
+    "commit": "87e626b770c0",
+    "remote": "https://github.com/Jackxiaozhiren/data-science-agent.git"
+  },
+  "autorate": {
+    "repo": "/Users/jackson/laya/autorate",
+    "commit": "5e76fcd012ae",
+    "remote": "https://github.com/Jackxiaozhiren/autorate.git"
+  }
+}

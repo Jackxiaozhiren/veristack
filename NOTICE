@@ -1,0 +1,9 @@
+Veristack integrates code from three upstream projects. All original license
+and attribution notices are preserved in the corresponding package directories.
+
+- packages/core-data: DataSentry (Apache-2.0), origin/main e4ea52b8b5e8
+- packages/core-analysis: data-science-agent (MIT), origin/main 87e626b770c0
+- packages/core-certify: autorate (Apache-2.0), origin/main 5e76fcd012ae
+
+The top-level project is Apache-2.0. MIT-licensed analysis code remains MIT;
+no upstream code has been relicensed. See each package LICENSE for details.
