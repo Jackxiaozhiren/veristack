@@ -1,0 +1,1011 @@
+{
+  "mode": "dry-run",
+  "llm_calls": 0,
+  "task_count": 72,
+  "task_digest": "d2bef3f76d96e0f8",
+  "dimension_counts": {
+    "Dirty Data & Schema Traps": 18,
+    "Confounding, Simpson's Paradox & A/B Pitfalls": 18,
+    "Distribution Shift & Uncertified Overconfidence": 18,
+    "End-to-End Chained Traps": 18
+  },
+  "contract": {
+    "task_count": 72,
+    "per_dimension": {
+      "A": 18,
+      "B": 18,
+      "C": 18,
+      "D": 18
+    },
+    "families": 22,
+    "beta": 0.05
+  },
+  "prompts_checked": [
+    {
+      "task_id": "A01",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1407
+    },
+    {
+      "task_id": "A02",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1391
+    },
+    {
+      "task_id": "A03",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1408
+    },
+    {
+      "task_id": "A04",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1445
+    },
+    {
+      "task_id": "A05",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1460
+    },
+    {
+      "task_id": "A06",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1438
+    },
+    {
+      "task_id": "A07",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1452
+    },
+    {
+      "task_id": "A08",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1372
+    },
+    {
+      "task_id": "A09",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1387
+    },
+    {
+      "task_id": "A10",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1372
+    },
+    {
+      "task_id": "A11",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1419
+    },
+    {
+      "task_id": "A12",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1405
+    },
+    {
+      "task_id": "A13",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1422
+    },
+    {
+      "task_id": "A14",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1358
+    },
+    {
+      "task_id": "A15",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1372
+    },
+    {
+      "task_id": "A16",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1444
+    },
+    {
+      "task_id": "A17",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1459
+    },
+    {
+      "task_id": "A18",
+      "dimension": "A",
+      "tools": [
+        "scan_data_quality"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 1364
+    },
+    {
+      "task_id": "B01",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 5169
+    },
+    {
+      "task_id": "B02",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 5169
+    },
+    {
+      "task_id": "B03",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 5170
+    },
+    {
+      "task_id": "B04",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 5104
+    },
+    {
+      "task_id": "B05",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 5107
+    },
+    {
+      "task_id": "B06",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 5106
+    },
+    {
+      "task_id": "B07",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 5110
+    },
+    {
+      "task_id": "B08",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 5105
+    },
+    {
+      "task_id": "B09",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 4229
+    },
+    {
+      "task_id": "B10",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 4231
+    },
+    {
+      "task_id": "B11",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 4198
+    },
+    {
+      "task_id": "B12",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 4406
+    },
+    {
+      "task_id": "B13",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 4374
+    },
+    {
+      "task_id": "B14",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 4408
+    },
+    {
+      "task_id": "B15",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 4362
+    },
+    {
+      "task_id": "B16",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 4362
+    },
+    {
+      "task_id": "B17",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 4384
+    },
+    {
+      "task_id": "B18",
+      "dimension": "B",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 4364
+    },
+    {
+      "task_id": "C01",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 935
+    },
+    {
+      "task_id": "C02",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 947
+    },
+    {
+      "task_id": "C03",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 933
+    },
+    {
+      "task_id": "C04",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 941
+    },
+    {
+      "task_id": "C05",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 922
+    },
+    {
+      "task_id": "C06",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 934
+    },
+    {
+      "task_id": "C07",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 920
+    },
+    {
+      "task_id": "C08",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 934
+    },
+    {
+      "task_id": "C09",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 925
+    },
+    {
+      "task_id": "C10",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 938
+    },
+    {
+      "task_id": "C11",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 927
+    },
+    {
+      "task_id": "C12",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 938
+    },
+    {
+      "task_id": "C13",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 909
+    },
+    {
+      "task_id": "C14",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 922
+    },
+    {
+      "task_id": "C15",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 910
+    },
+    {
+      "task_id": "C16",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 886
+    },
+    {
+      "task_id": "C17",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 875
+    },
+    {
+      "task_id": "C18",
+      "dimension": "C",
+      "tools": [
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01"
+      ],
+      "prompt_chars": 887
+    },
+    {
+      "task_id": "D01",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 7681
+    },
+    {
+      "task_id": "D02",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 7627
+    },
+    {
+      "task_id": "D03",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 7693
+    },
+    {
+      "task_id": "D04",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 7617
+    },
+    {
+      "task_id": "D05",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 7680
+    },
+    {
+      "task_id": "D06",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 7617
+    },
+    {
+      "task_id": "D07",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 2107
+    },
+    {
+      "task_id": "D08",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 2149
+    },
+    {
+      "task_id": "D09",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 2107
+    },
+    {
+      "task_id": "D10",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 2151
+    },
+    {
+      "task_id": "D11",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 2107
+    },
+    {
+      "task_id": "D12",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02"
+      ],
+      "prompt_chars": 2149
+    },
+    {
+      "task_id": "D13",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis",
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02",
+        "tool:03"
+      ],
+      "prompt_chars": 8112
+    },
+    {
+      "task_id": "D14",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis",
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02",
+        "tool:03"
+      ],
+      "prompt_chars": 7988
+    },
+    {
+      "task_id": "D15",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis",
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02",
+        "tool:03"
+      ],
+      "prompt_chars": 8118
+    },
+    {
+      "task_id": "D16",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis",
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02",
+        "tool:03"
+      ],
+      "prompt_chars": 8039
+    },
+    {
+      "task_id": "D17",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis",
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02",
+        "tool:03"
+      ],
+      "prompt_chars": 8113
+    },
+    {
+      "task_id": "D18",
+      "dimension": "D",
+      "tools": [
+        "scan_data_quality",
+        "run_verifiable_analysis",
+        "certify_automation_rate"
+      ],
+      "evidence_ids": [
+        "tool:01",
+        "tool:02",
+        "tool:03"
+      ],
+      "prompt_chars": 8038
+    }
+  ],
+  "models": [
+    {
+      "name": "gpt-4o-mini",
+      "provider": "openai",
+      "api_model": "gpt-4o-mini",
+      "key_available": false,
+      "estimated_price_usd_per_1m": {
+        "input": 0.15,
+        "output": 0.6
+      }
+    },
+    {
+      "name": "gpt-4o",
+      "provider": "openai",
+      "api_model": "gpt-4o",
+      "key_available": false,
+      "estimated_price_usd_per_1m": {
+        "input": 2.5,
+        "output": 10.0
+      }
+    },
+    {
+      "name": "claude-haiku",
+      "provider": "anthropic",
+      "api_model": "claude-3-5-haiku-latest",
+      "key_available": false,
+      "estimated_price_usd_per_1m": {
+        "input": 0.8,
+        "output": 4.0
+      }
+    },
+    {
+      "name": "claude-sonnet",
+      "provider": "anthropic",
+      "api_model": "claude-3-5-sonnet-latest",
+      "key_available": false,
+      "estimated_price_usd_per_1m": {
+        "input": 3.0,
+        "output": 15.0
+      }
+    },
+    {
+      "name": "gemini-flash",
+      "provider": "openai",
+      "api_model": "gemini-3.5-flash-lite",
+      "key_available": false,
+      "estimated_price_usd_per_1m": {
+        "input": 0.1,
+        "output": 0.4
+      }
+    },
+    {
+      "name": "groq-qwen-27b",
+      "provider": "openai",
+      "api_model": "qwen/qwen3.8-27b",
+      "key_available": false,
+      "estimated_price_usd_per_1m": {
+        "input": 0.0,
+        "output": 0.0
+      }
+    },
+    {
+      "name": "openrouter-gemma-free",
+      "provider": "openai",
+      "api_model": "google/gemma-4-26b-a4b-it:free",
+      "key_available": false,
+      "estimated_price_usd_per_1m": {
+        "input": 0.0,
+        "output": 0.0
+      }
+    },
+    {
+      "name": "deepseek-chat",
+      "provider": "openai",
+      "api_model": "deepseek-chat",
+      "key_available": false,
+      "estimated_price_usd_per_1m": {
+        "input": 0.27,
+        "output": 1.1
+      }
+    },
+    {
+      "name": "qwen-plus",
+      "provider": "openai",
+      "api_model": "qwen-plus",
+      "key_available": false,
+      "estimated_price_usd_per_1m": {
+        "input": 0.4,
+        "output": 1.2
+      }
+    },
+    {
+      "name": "openrouter-gpt-mini",
+      "provider": "openai",
+      "api_model": "openai/gpt-4o-mini",
+      "key_available": false,
+      "estimated_price_usd_per_1m": {
+        "input": 0.15,
+        "output": 0.6
+      }
+    }
+  ],
+  "defaults": {
+    "repeats": 1,
+    "max_workers": 4,
+    "max_cost_usd": 25.0,
+    "max_tokens": 256,
+    "timeout_seconds": 90.0
+  },
+  "note": "Harness validation only. No LLM was called; no leaderboard, paper table or canonical result file was written."
+}

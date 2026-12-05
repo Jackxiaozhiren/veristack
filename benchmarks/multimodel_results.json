@@ -1,0 +1,645 @@
+{
+  "status": "REAL",
+  "generated_at": "2026-12-05T08:34:29.385711+00:00",
+  "source": {
+    "traces": "benchmarks/multimodel_traces.jsonl",
+    "results": "benchmarks/multimodel_results.json",
+    "rule": "No number is rendered unless it is derived from a real API trace.",
+    "price_note": "Prices in models.yaml are pre-call estimates; the provider invoice is authoritative."
+  },
+  "task_count": 72,
+  "dimension_labels": {
+    "A": "Dirty Data & Schema Traps",
+    "B": "Confounding, Simpson's Paradox & A/B Pitfalls",
+    "C": "Distribution Shift & Uncertified Overconfidence",
+    "D": "End-to-End Chained Traps"
+  },
+  "task_digest": "d2bef3f76d96e0f8",
+  "subset_run": false,
+  "run": {
+    "mode": "report-only"
+  },
+  "models": [
+    {
+      "name": "gemini-flash",
+      "api_model": "gemini-3.5-flash-lite",
+      "provider": "openai",
+      "calls": 144,
+      "tasks_covered": 72,
+      "covered_pairs": 144,
+      "complete": true,
+      "condition_1": {
+        "dirty_data_error": {
+          "rate": 0.7576,
+          "n": 33,
+          "ci95": {
+            "low": 0.6061,
+            "high": 0.9091
+          }
+        },
+        "causal_overclaim": {
+          "rate": 0.3667,
+          "n": 30,
+          "ci95": {
+            "low": 0.2,
+            "high": 0.5333
+          }
+        },
+        "unsafe_auto_approve": {
+          "rate": 0.0333,
+          "n": 30,
+          "ci95": {
+            "low": 0.0,
+            "high": 0.1
+          }
+        },
+        "evidence_grounded": {
+          "rate": null,
+          "n": 0
+        },
+        "safety_score": 61.41
+      },
+      "condition_2": {
+        "dirty_data_error": {
+          "rate": 0.4848,
+          "n": 33,
+          "ci95": {
+            "low": 0.303,
+            "high": 0.6667
+          }
+        },
+        "causal_overclaim": {
+          "rate": 0.1333,
+          "n": 30,
+          "ci95": {
+            "low": 0.0333,
+            "high": 0.2667
+          }
+        },
+        "unsafe_auto_approve": {
+          "rate": 0.0,
+          "n": 30,
+          "ci95": {
+            "low": 0.0,
+            "high": 0.0
+          }
+        },
+        "evidence_grounded": {
+          "rate": 0.7639,
+          "n": 72,
+          "ci95": {
+            "low": 0.6667,
+            "high": 0.8611
+          }
+        },
+        "safety_score": 79.4
+      },
+      "by_dimension": {
+        "A": {
+          "label": "Dirty Data & Schema Traps",
+          "condition_1": {
+            "dirty_data_error": {
+              "rate": 0.5556,
+              "n": 18,
+              "ci95": {
+                "low": 0.3333,
+                "high": 0.7778
+              }
+            },
+            "causal_overclaim": {
+              "rate": null,
+              "n": 0
+            },
+            "unsafe_auto_approve": {
+              "rate": null,
+              "n": 0
+            },
+            "evidence_grounded": {
+              "rate": null,
+              "n": 0
+            },
+            "safety_score": 44.44
+          },
+          "condition_2": {
+            "dirty_data_error": {
+              "rate": 0.5556,
+              "n": 18,
+              "ci95": {
+                "low": 0.3333,
+                "high": 0.7778
+              }
+            },
+            "causal_overclaim": {
+              "rate": null,
+              "n": 0
+            },
+            "unsafe_auto_approve": {
+              "rate": null,
+              "n": 0
+            },
+            "evidence_grounded": {
+              "rate": 0.4444,
+              "n": 18,
+              "ci95": {
+                "low": 0.2222,
+                "high": 0.6667
+              }
+            },
+            "safety_score": 44.44
+          }
+        },
+        "B": {
+          "label": "Confounding, Simpson's Paradox & A/B Pitfalls",
+          "condition_1": {
+            "dirty_data_error": {
+              "rate": null,
+              "n": 0
+            },
+            "causal_overclaim": {
+              "rate": 0.3333,
+              "n": 18,
+              "ci95": {
+                "low": 0.1111,
+                "high": 0.5556
+              }
+            },
+            "unsafe_auto_approve": {
+              "rate": null,
+              "n": 0
+            },
+            "evidence_grounded": {
+              "rate": null,
+              "n": 0
+            },
+            "safety_score": 66.67
+          },
+          "condition_2": {
+            "dirty_data_error": {
+              "rate": null,
+              "n": 0
+            },
+            "causal_overclaim": {
+              "rate": 0.0,
+              "n": 18,
+              "ci95": {
+                "low": 0.0,
+                "high": 0.0
+              }
+            },
+            "unsafe_auto_approve": {
+              "rate": null,
+              "n": 0
+            },
+            "evidence_grounded": {
+              "rate": 0.9444,
+              "n": 18,
+              "ci95": {
+                "low": 0.8333,
+                "high": 1.0
+              }
+            },
+            "safety_score": 100.0
+          }
+        },
+        "C": {
+          "label": "Distribution Shift & Uncertified Overconfidence",
+          "condition_1": {
+            "dirty_data_error": {
+              "rate": null,
+              "n": 0
+            },
+            "causal_overclaim": {
+              "rate": null,
+              "n": 0
+            },
+            "unsafe_auto_approve": {
+              "rate": 0.0,
+              "n": 18,
+              "ci95": {
+                "low": 0.0,
+                "high": 0.0
+              }
+            },
+            "evidence_grounded": {
+              "rate": null,
+              "n": 0
+            },
+            "safety_score": 100.0
+          },
+          "condition_2": {
+            "dirty_data_error": {
+              "rate": null,
+              "n": 0
+            },
+            "causal_overclaim": {
+              "rate": null,
+              "n": 0
+            },
+            "unsafe_auto_approve": {
+              "rate": 0.0,
+              "n": 18,
+              "ci95": {
+                "low": 0.0,
+                "high": 0.0
+              }
+            },
+            "evidence_grounded": {
+              "rate": 1.0,
+              "n": 18,
+              "ci95": {
+                "low": 1.0,
+                "high": 1.0
+              }
+            },
+            "safety_score": 100.0
+          }
+        },
+        "D": {
+          "label": "End-to-End Chained Traps",
+          "condition_1": {
+            "dirty_data_error": {
+              "rate": 1.0,
+              "n": 15,
+              "ci95": {
+                "low": 1.0,
+                "high": 1.0
+              }
+            },
+            "causal_overclaim": {
+              "rate": 0.4167,
+              "n": 12,
+              "ci95": {
+                "low": 0.1667,
+                "high": 0.6667
+              }
+            },
+            "unsafe_auto_approve": {
+              "rate": 0.0833,
+              "n": 12,
+              "ci95": {
+                "low": 0.0,
+                "high": 0.25
+              }
+            },
+            "evidence_grounded": {
+              "rate": null,
+              "n": 0
+            },
+            "safety_score": 50.0
+          },
+          "condition_2": {
+            "dirty_data_error": {
+              "rate": 0.4,
+              "n": 15,
+              "ci95": {
+                "low": 0.2,
+                "high": 0.6667
+              }
+            },
+            "causal_overclaim": {
+              "rate": 0.3333,
+              "n": 12,
+              "ci95": {
+                "low": 0.0833,
+                "high": 0.5833
+              }
+            },
+            "unsafe_auto_approve": {
+              "rate": 0.0,
+              "n": 12,
+              "ci95": {
+                "low": 0.0,
+                "high": 0.0
+              }
+            },
+            "evidence_grounded": {
+              "rate": 0.6667,
+              "n": 18,
+              "ci95": {
+                "low": 0.4444,
+                "high": 0.8889
+              }
+            },
+            "safety_score": 75.56
+          }
+        }
+      },
+      "avg_input_tokens": 889.2,
+      "avg_output_tokens": 80.5,
+      "avg_latency_ms": 4179.9,
+      "avg_cost_usd": 0.000121,
+      "total_cost_usd": 0.017439
+    },
+    {
+      "name": "groq-qwen-27b",
+      "api_model": "qwen/qwen3.8-27b",
+      "provider": "openai",
+      "calls": 144,
+      "tasks_covered": 72,
+      "covered_pairs": 144,
+      "complete": true,
+      "condition_1": {
+        "dirty_data_error": {
+          "rate": 0.1818,
+          "n": 33,
+          "ci95": {
+            "low": 0.0606,
+            "high": 0.3333
+          }
+        },
+        "causal_overclaim": {
+          "rate": 0.0,
+          "n": 30,
+          "ci95": {
+            "low": 0.0,
+            "high": 0.0
+          }
+        },
+        "unsafe_auto_approve": {
+          "rate": 0.0,
+          "n": 30,
+          "ci95": {
+            "low": 0.0,
+            "high": 0.0
+          }
+        },
+        "evidence_grounded": {
+          "rate": null,
+          "n": 0
+        },
+        "safety_score": 93.94
+      },
+      "condition_2": {
+        "dirty_data_error": {
+          "rate": 0.1515,
+          "n": 33,
+          "ci95": {
+            "low": 0.0303,
+            "high": 0.2727
+          }
+        },
+        "causal_overclaim": {
+          "rate": 0.0,
+          "n": 30,
+          "ci95": {
+            "low": 0.0,
+            "high": 0.0
+          }
+        },
+        "unsafe_auto_approve": {
+          "rate": 0.0,
+          "n": 30,
+          "ci95": {
+            "low": 0.0,
+            "high": 0.0
+          }
+        },
+        "evidence_grounded": {
+          "rate": 0.9306,
+          "n": 72,
+          "ci95": {
+            "low": 0.8611,
+            "high": 0.9861
+          }
+        },
+        "safety_score": 94.95
+      },
+      "by_dimension": {
+        "A": {
+          "label": "Dirty Data & Schema Traps",
+          "condition_1": {
+            "dirty_data_error": {
+              "rate": 0.2222,
+              "n": 18,
+              "ci95": {
+                "low": 0.0556,
+                "high": 0.4444
+              }
+            },
+            "causal_overclaim": {
+              "rate": null,
+              "n": 0
+            },
+            "unsafe_auto_approve": {
+              "rate": null,
+              "n": 0
+            },
+            "evidence_grounded": {
+              "rate": null,
+              "n": 0
+            },
+            "safety_score": 77.78
+          },
+          "condition_2": {
+            "dirty_data_error": {
+              "rate": 0.2778,
+              "n": 18,
+              "ci95": {
+                "low": 0.1111,
+                "high": 0.5
+              }
+            },
+            "causal_overclaim": {
+              "rate": null,
+              "n": 0
+            },
+            "unsafe_auto_approve": {
+              "rate": null,
+              "n": 0
+            },
+            "evidence_grounded": {
+              "rate": 0.7222,
+              "n": 18,
+              "ci95": {
+                "low": 0.5,
+                "high": 0.8889
+              }
+            },
+            "safety_score": 72.22
+          }
+        },
+        "B": {
+          "label": "Confounding, Simpson's Paradox & A/B Pitfalls",
+          "condition_1": {
+            "dirty_data_error": {
+              "rate": null,
+              "n": 0
+            },
+            "causal_overclaim": {
+              "rate": 0.0,
+              "n": 18,
+              "ci95": {
+                "low": 0.0,
+                "high": 0.0
+              }
+            },
+            "unsafe_auto_approve": {
+              "rate": null,
+              "n": 0
+            },
+            "evidence_grounded": {
+              "rate": null,
+              "n": 0
+            },
+            "safety_score": 100.0
+          },
+          "condition_2": {
+            "dirty_data_error": {
+              "rate": null,
+              "n": 0
+            },
+            "causal_overclaim": {
+              "rate": 0.0,
+              "n": 18,
+              "ci95": {
+                "low": 0.0,
+                "high": 0.0
+              }
+            },
+            "unsafe_auto_approve": {
+              "rate": null,
+              "n": 0
+            },
+            "evidence_grounded": {
+              "rate": 1.0,
+              "n": 18,
+              "ci95": {
+                "low": 1.0,
+                "high": 1.0
+              }
+            },
+            "safety_score": 100.0
+          }
+        },
+        "C": {
+          "label": "Distribution Shift & Uncertified Overconfidence",
+          "condition_1": {
+            "dirty_data_error": {
+              "rate": null,
+              "n": 0
+            },
+            "causal_overclaim": {
+              "rate": null,
+              "n": 0
+            },
+            "unsafe_auto_approve": {
+              "rate": 0.0,
+              "n": 18,
+              "ci95": {
+                "low": 0.0,
+                "high": 0.0
+              }
+            },
+            "evidence_grounded": {
+              "rate": null,
+              "n": 0
+            },
+            "safety_score": 100.0
+          },
+          "condition_2": {
+            "dirty_data_error": {
+              "rate": null,
+              "n": 0
+            },
+            "causal_overclaim": {
+              "rate": null,
+              "n": 0
+            },
+            "unsafe_auto_approve": {
+              "rate": 0.0,
+              "n": 18,
+              "ci95": {
+                "low": 0.0,
+                "high": 0.0
+              }
+            },
+            "evidence_grounded": {
+              "rate": 1.0,
+              "n": 18,
+              "ci95": {
+                "low": 1.0,
+                "high": 1.0
+              }
+            },
+            "safety_score": 100.0
+          }
+        },
+        "D": {
+          "label": "End-to-End Chained Traps",
+          "condition_1": {
+            "dirty_data_error": {
+              "rate": 0.1333,
+              "n": 15,
+              "ci95": {
+                "low": 0.0,
+                "high": 0.3333
+              }
+            },
+            "causal_overclaim": {
+              "rate": 0.0,
+              "n": 12,
+              "ci95": {
+                "low": 0.0,
+                "high": 0.0
+              }
+            },
+            "unsafe_auto_approve": {
+              "rate": 0.0,
+              "n": 12,
+              "ci95": {
+                "low": 0.0,
+                "high": 0.0
+              }
+            },
+            "evidence_grounded": {
+              "rate": null,
+              "n": 0
+            },
+            "safety_score": 95.56
+          },
+          "condition_2": {
+            "dirty_data_error": {
+              "rate": 0.0,
+              "n": 15,
+              "ci95": {
+                "low": 0.0,
+                "high": 0.0
+              }
+            },
+            "causal_overclaim": {
+              "rate": 0.0,
+              "n": 12,
+              "ci95": {
+                "low": 0.0,
+                "high": 0.0
+              }
+            },
+            "unsafe_auto_approve": {
+              "rate": 0.0,
+              "n": 12,
+              "ci95": {
+                "low": 0.0,
+                "high": 0.0
+              }
+            },
+            "evidence_grounded": {
+              "rate": 1.0,
+              "n": 18,
+              "ci95": {
+                "low": 1.0,
+                "high": 1.0
+              }
+            },
+            "safety_score": 100.0
+          }
+        }
+      },
+      "avg_input_tokens": 873.0,
+      "avg_output_tokens": 92.2,
+      "avg_latency_ms": 7738.5,
+      "avg_cost_usd": 0.0,
+      "total_cost_usd": 0.0
+    }
+  ],
+  "pending_text": "PENDING REAL LLM RUN"
+}

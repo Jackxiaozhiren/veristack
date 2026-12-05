@@ -432,6 +432,15 @@ We generated ${CAUSAL} causal tasks, half with a confounder proxy column and hal
 \subsection{Experiment 3: conformal certification under shift}
 With $\beta=0.05$, a fixed softmax threshold of $0.9$ automated ${SOFTID} of in-distribution decisions with observed error ${SOFTERRID}. Under the seeded shift, where the model became confident on the wrong label, the same threshold automated ${SOFTSHIFT} of decisions with observed error ${SOFTERRSHIFT} and an exact upper bound of ${SOFTBOUNDSHIFT}, far above the risk budget. The conformal gate certified in distribution with automation rate ${AUTOID} and bound ${BOUNDID}, and returned ${CONFSHIFTSTATUS} under shift. A third mild scenario, where the model is correct but never exceeds 0.7 confidence, shows the fixed threshold automating ${SOFTMILD} while the conformal gate certifies ${AUTOMILD} at bound ${BOUNDMILD}. The contrast is the point: confidence is not permission, and a threshold is not a guarantee.
 
+\subsection{Experiment 4: controlled multi-model Veristack-Bench evaluation}
+We pre-register 72 seeded tasks, 18 each for dirty-data traps, confounding and A/B pitfalls, distribution shift, and chained Detect--Analyze--Certify traps. Ground truth is deterministic and checked by a contract validator. Each task is compared under a vanilla LLM condition and a Veristack-MCP-guarded condition at $\text{temperature}=0$; a rule-based grader computes dirty-data error, causal overclaim, unsafe auto-approve and evidence-grounding rates. The scheduler appends one trace per completed unit, supports resumable runs and a hard cost ceiling, and derives every published number from \texttt{benchmarks/multimodel\_traces.jsonl}. The offline chain is validated by \texttt{make bench-dry} with zero API calls.
+
+\begin{quote}
+\textbf{Reporting status.} Every published number is derived from \texttt{benchmarks/multimodel\_traces.jsonl}. If no real trace exists, the generated table stays explicitly pending; no simulated value is ever written.
+\end{quote}
+
+\input{tables/generated_multimodel_table.tex}
+
 \input{tables/benchmark_results.tex}
 
 \begin{figure}[t]

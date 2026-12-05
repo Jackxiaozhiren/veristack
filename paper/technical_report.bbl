@@ -1,4 +1,4 @@
-\begin{thebibliography}{13}
+\begin{thebibliography}{12}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -18,12 +18,6 @@ Eric Breck, Neoklis Polyzotis, Sudip Roy, Steven~E. Whang, and Martin
   Zinkevich.
 \newblock Data validation for machine learning.
 \newblock In \emph{Conference on Systems and Machine Learning}, 2017.
-
-\bibitem[Charig et~al.(1986)Charig, Webb, Payne, and Wickham]{charig1986renal}
-C.~R. Charig, D.~R. Webb, S.~R. Payne, and J.~E.~A. Wickham.
-\newblock Comparison of treatments of renal stones by extracorporeal shock wave
-  lithotripsy and percutaneous nephrolithotomy.
-\newblock \emph{BMJ}, 292\penalty0 (6527):\penalty0 879--883, 1986.
 
 \bibitem[Clopper and Pearson(1934)]{clopper1934binomial}
 Cornelius~J. Clopper and Egon~S. Pearson.

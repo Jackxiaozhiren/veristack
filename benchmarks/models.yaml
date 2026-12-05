@@ -1,0 +1,80 @@
+# Veristack-Bench model matrix. Contains NO credentials: keys are read from the
+# environment variables named below. Prices are USD per 1M tokens and are used
+# ONLY for a conservative pre-call budget estimate; the provider invoice wins.
+defaults:
+  repeats: 1
+  max_workers: 4
+  max_cost_usd: 25.0
+  max_tokens: 256
+  timeout_seconds: 90
+
+models:
+  - name: gpt-4o-mini
+    provider: openai
+    model: gpt-4o-mini
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    price: {input: 0.15, output: 0.60}
+
+  - name: gpt-4o
+    provider: openai
+    model: gpt-4o
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    price: {input: 2.50, output: 10.00}
+
+  - name: claude-haiku
+    provider: anthropic
+    model: claude-3-5-haiku-latest
+    api_key_env: ANTHROPIC_API_KEY
+    price: {input: 0.80, output: 4.00}
+
+  - name: claude-sonnet
+    provider: anthropic
+    model: claude-3-5-sonnet-latest
+    api_key_env: ANTHROPIC_API_KEY
+    price: {input: 3.00, output: 15.00}
+
+  - name: gemini-flash
+    provider: openai
+    model: gemini-3.5-flash-lite
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GEMINI_API_KEY
+    price: {input: 0.10, output: 0.40}
+
+  - name: groq-qwen-27b
+    provider: openai
+    model: qwen/qwen3.8-27b
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    max_tokens: 512
+    price: {input: 0.00, output: 0.00}
+
+  - name: openrouter-gemma-free
+    provider: openai
+    model: google/gemma-4-26b-a4b-it:free
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    price: {input: 0.00, output: 0.00}
+
+  - name: deepseek-chat
+    provider: openai
+    model: deepseek-chat
+    base_url: https://api.deepseek.com/v1
+    api_key_env: DEEPSEEK_API_KEY
+    fallback_env: DSA_OPENAI_COMPAT_API_KEY
+    price: {input: 0.27, output: 1.10}
+
+  - name: qwen-plus
+    provider: openai
+    model: qwen-plus
+    base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    api_key_env: DASHSCOPE_API_KEY
+    price: {input: 0.40, output: 1.20}
+
+  - name: openrouter-gpt-mini
+    provider: openai
+    model: openai/gpt-4o-mini
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    price: {input: 0.15, output: 0.60}

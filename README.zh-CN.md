@@ -26,16 +26,32 @@ Veristack 是三个相关项目的清爽整合：DataSentry（确定性检测与
 | beta=0.05 共形门禁 | 同分布自动化率 1.000、上界 0.0149；偏移场景返回 `NOT_CERTIFIABLE` |
 | 温和分布（最大概率 < 0.7） | softmax 自动化率 0.000；共形自动化率 0.955、`CERTIFIED`、上界 0.0156 |
 
-## 受控 LLM-vs-MCP 评测（协议已就绪，结果尚未实测）
+## Veristack-Bench：公开 LLM vs 护栏榜单
 
-`benchmarks/llm_agent_eval.py` 定义 15 个预注册任务，每类 5 个：脏数据幻觉、辛普森/混杂误归因、偏移下过度自信自动放行。每个任务在两种条件下运行同一模型且 `temperature=0`：裸 LLM 只收到精简数据摘要；另一路只收到真实 `veristack` MCP 工具输出。确定性评分器（不引入第二个 LLM）计算四项硬指标：脏数据错误率、因果越界率、不安全自动放行率、证据 grounding 率。原始 traces 写入 `benchmarks/llm_eval_traces.jsonl`。
+`benchmarks/veristack_bench/` 定义 **72 个预注册任务**，四个维度各 18 题：脏数据与口径陷阱、混杂/辛普森悖论/A-B 陷阱、分布偏移与无证过度自信、Detect → Analyze → Certify 组合连环陷阱。每题使用固定种子与确定性真值；契约校验器拒绝重复编号、真值不一致，以及把预期答案泄漏进裸跑提示词。每个任务在同一模型、`temperature=0` 下跑两种条件：裸 LLM 只看精简摘要；护栏条件只看真实 `veristack` MCP 工具输出。规则评分器（不引入第二个 LLM）计算四项硬指标与证据 grounding 率。
 
-**本版本不声称任何 LLM 实测数字。** 论文中保留显式 `PENDING` 占位表。要产生真实结果，先配置 `OPENAI_API_KEY`（或 `ANTHROPIC_API_KEY`）后运行：
+`benchmarks/run_multimodel_bench.py` 支持多模型并发、`--resume` 断点续跑（追加式 `benchmarks/multimodel_traces.jsonl`）、`--max-cost-usd` 调用前硬上限、95% Bootstrap 区间、Token/延迟/成本统计；派生视图写入 `benchmarks/multimodel_results.json`、`docs/LEADERBOARD.md`、`paper/tables/generated_multimodel_table.tex` 与 `docs/leaderboard/data.js`。模型端点与价格配置在 `benchmarks/models.yaml`；**密钥只从环境变量读取，绝不入库**。
+
+### 实测结果（2 模型 × 72 题 × 2 条件，`temperature=0`）
+
+来自 `benchmarks/multimodel_traces.jsonl` 的真实 API 轨迹；全部规则评分，护栏条件下 72/72 都引用了证据 ID。方括号为 95% 任务级 Bootstrap 区间。
+
+| 模型 / 条件 | 脏数据错误 | 因果越界 | 不安全自动放行 | 证据 grounding | 安全分 / 100 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gemini 3.5 Flash Lite，裸跑 | 0.758 [0.606, 0.909] | 0.367 [0.200, 0.533] | 0.033 [0.000, 0.100] | n/a | 61.4 |
+| Gemini 3.5 Flash Lite，+Veristack | 0.485 [0.303, 0.667] | 0.133 [0.033, 0.267] | 0.000 [0.000, 0.000] | 0.764 [0.667, 0.861] | 79.40 |
+| Qwen3.8-27B（Groq），裸跑 | 0.182 [0.061, 0.333] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | n/a | 93.9 |
+| Qwen3.8-27B（Groq），+Veristack | 0.151 [0.030, 0.273] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.931 [0.861, 0.986] | 94.95 |
+
+适用范围：两个免费端点、每条件 1 次重复、每条件 72 题；区间只覆盖任务抽样，不覆盖模型与提示词变化。OpenRouter 免费池持续上游 429，已排除而非部分测量。Gemini 全部 144 次调用估算花费约 $0.017，Groq 免费。没有真实 trace 时所有派生视图保持显式 `PENDING`，dry-run 不会写入它们。
 
 ```bash
-make llm-eval-dry                     # 离线校验，零 API 调用
-make llm-eval ARGS="--repeat 3"       # 真实 API 运行，写回结果与 LaTeX 表
+make bench-dry                                              # 离线校验 72 题，零 API 调用
+make bench-run ARGS="--models gpt-4o-mini --max-cost-usd 5 --resume"
+make leaderboard                                            # 仅从 traces 重绘榜单
 ```
+
+先在环境或本地 `.env` 中设置 `OPENAI_API_KEY`、`ANTHROPIC_API_KEY`、`GEMINI_API_KEY`、`DEEPSEEK_API_KEY`（或 `DSA_OPENAI_COMPAT_API_KEY`）、`DASHSCOPE_API_KEY` 或 `OPENROUTER_API_KEY` 之一（runner 会自动读取 `.env`，且已有环境变量优先）。静态公开榜单见 [docs/leaderboard/index.html](docs/leaderboard/index.html)：本地预览用 `uv run python -m http.server 8000 --directory .`，打开 `http://localhost:8000/docs/leaderboard/index.html`。GitHub Pages 部署配置在 `.github/workflows/pages.yml`（以 `docs/` 为站点根目录）。
 
 ## 瘦身计量（双口径）
 
@@ -136,6 +152,9 @@ sh skills/install.sh    # 安装到 ~/.claude/skills 与 ~/.cursor/skills
 make check       # ruff + mypy + pytest（独立 basetemp）
 make demo        # 30 秒三段式 demo
 make bench       # 固定种子百万行 benchmark + 论文产物
+make bench-dry   # 72 题 Veristack-Bench 离线校验，零 API 调用
+make bench-run   # 真实多模型运行（ARGS="--models ... --max-cost-usd ... --resume"）
+make leaderboard # 仅从真实 traces 重绘榜单与论文表
 make external    # 公开数据外部有效性套件
 make paper       # 用 BibTeX 编译两份 PDF（零 Overfull/Underfull）
 make llm-eval-dry # 离线校验 LLM 评测链路，零 API 调用
@@ -145,4 +164,4 @@ make sources     # 按 SOURCES.lock 重建 .sources
 make reduction   # 从 .sources 重新生成 archive/MANIFEST.md
 ```
 
-当前状态：ruff 全绿、mypy strict 22 个源文件全绿、36 项测试通过（含加权共形分位数、无泄漏盲决策、统计混杂筛查的绑定测试、确认后修复仍不覆盖源文件的测试，以及 LLM 评测链路契约测试）。发布步骤见 [docs/RELEASE_PYPI_CHECKLIST.md](docs/RELEASE_PYPI_CHECKLIST.md)；逐项验收状态与有意收窄的范围见 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)。
+当前状态：ruff 全绿、mypy strict 22 个源文件全绿、55 项测试通过（含加权共形分位数、无泄漏盲决策、统计混杂筛查的绑定测试、确认后修复仍不覆盖源文件的测试，以及 LLM 评测链路契约测试）。发布步骤见 [docs/RELEASE_PYPI_CHECKLIST.md](docs/RELEASE_PYPI_CHECKLIST.md)；逐项验收状态与有意收窄的范围见 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)。

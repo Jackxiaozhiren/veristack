@@ -1,4 +1,4 @@
-.PHONY: check lint type test demo bench paper reduction llm-eval llm-eval-dry dist dist-check
+.PHONY: check lint type test demo bench bench-dry bench-run leaderboard paper reduction llm-eval llm-eval-dry dist dist-check
 
 check: lint type test
 
@@ -20,6 +20,15 @@ bench:
 
 external:
 	uv run python benchmarks/external_validity.py --out .
+
+bench-dry:
+	uv run python benchmarks/run_multimodel_bench.py --dry-run
+
+bench-run:
+	uv run python benchmarks/run_multimodel_bench.py $(ARGS)
+
+leaderboard:
+	uv run python benchmarks/run_multimodel_bench.py --report-only
 
 paper:
 	cd paper && pdflatex -interaction=nonstopmode -halt-on-error technical_report.tex

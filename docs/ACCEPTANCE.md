@@ -18,17 +18,18 @@ This file maps the original four-phase brief to concrete evidence. It distinguis
 | External validity on public data | Done | `benchmarks/external_validity.py`, `benchmarks/external_results.json`, `docs/EXTERNAL_VALIDITY.md` |
 | Generated tables and figures | Done | `paper/tables/benchmark_results.md/.tex`, `paper/figures/*.pdf/.png` |
 | 10-page technical report + 5-page addendum | Done | `paper/technical_report.tex`, `paper/references.bib` (13 curated entries), `paper/technical_report.pdf`, `paper/external_validity_addendum.pdf`; zero Overfull/Underfull |
-| Controlled LLM-vs-MCP harness | Protocol delivered, results pending | `benchmarks/llm_agent_eval.py` (15 tasks, deterministic grader), `tests/test_llm_agent_eval.py`, `make llm-eval-dry`; explicit `PENDING` table in the paper |
+| Controlled LLM-vs-MCP harness | Measured on 2 models | `benchmarks/veristack_bench/` (72 tasks, 4 dimensions, deterministic grader), `benchmarks/run_multimodel_bench.py` (resume, cost cap, concurrent models), 288 real traces in `benchmarks/multimodel_traces.jsonl` (Gemini 3.5 Flash Lite and Qwen3.8-27B via Groq, 144 calls each), `tests/test_veristack_bench.py`, `tests/test_run_multimodel_bench.py` |
 | PyPI release-ready packaging | Done locally, unpublished | version 1.0.0 across six distributions; `make dist`, `make dist-check`, `docs/RELEASE_PYPI_CHECKLIST.md`; wheel smoke test from `/tmp` |
 | Open-core enterprise interfaces | Done | `packages/enterprise-hooks/src/veristack_enterprise/hooks.py` |
 | Bilingual README + comparison table | Done | `README.md`, `README.zh-CN.md`, `docs/architecture.svg` |
 | Launch kit + 45-second demo script | Done | `docs/LAUNCH_KIT.md`, `docs/demo_45s.sh` |
 | Auditable reduction manifest | Done | `scripts/measure_reduction.py`, `archive/MANIFEST.md`, `archive/reduction.json` |
 | Reproducible source snapshots | Done | `SOURCES.lock`, `scripts/fetch_sources.py`, `make sources` |
-| Static checks and tests | Done | `make check`: ruff clean, mypy strict on 22 source files, 36 tests passing |
+| Static checks and tests | Done | `make check`: ruff clean, mypy strict on 22 source files, 55 tests passing |
 | Weighted conformal and blind audit | Done | `core-certify/weighted.py`, domain-classifier AUC/ESS diagnostics, leak-free decision/audit split, Adult three-mode and temporal results |
 | Statistical confounder screening | Done | `core-analysis/screener.py` with BH-FDR; `stone_size` discovered without name hints; optional `--treatment/--outcome` in CLI and MCP |
 | Self-contained HTML audit report | Done | `veristack demo` writes `index.html` with three inline SVG panels, repair before/after and a three-line terminal summary |
+| Static public leaderboard | Delivered, results pending | `docs/leaderboard/index.html` + generated `data.js`, `.github/workflows/pages.yml`, `docs/LEADERBOARD.md`; all model cells stay `PENDING` without real traces |
 
 ## Intentionally narrowed
 
@@ -42,7 +43,7 @@ This file maps the original four-phase brief to concrete evidence. It distinguis
 
 - Decide whether to commit the new repository (it is initialized but has zero commits).
 - Create the public GitHub repository, push, tag `v1.0.0`, upload the six PyPI distributions, and create the GitHub Release with both PDFs if desired. See `docs/RELEASE_PYPI_CHECKLIST.md`.
-- Configure an LLM API key and run `make llm-eval ARGS="--repeat 3"` to replace the pending table with real measurements.
+- Add paid or additional provider keys to widen the model matrix with `make bench-run ARGS="--models ... --max-cost-usd ... --resume"`; the current table covers two free-tier endpoints only. Enable GitHub Pages from Actions to publish `docs/`.
 - Publish the Show HN / Reddit / awesome-list posts in `docs/LAUNCH_KIT.md`.
 - Replace the placeholder GitHub URLs in `README.md` and `docs/LAUNCH_KIT.md`.
 - Decide whether to submit the technical report and addendum to a workshop or arXiv; the PDFs are compiled locally but no submission has been made.

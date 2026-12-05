@@ -26,16 +26,32 @@ All numbers below were produced by `uv run python benchmarks/run_all.py --out .`
 | Conformal gate at beta=0.05 | in-distribution automation 1.000 with upper bound 0.0149; shifted status `NOT_CERTIFIABLE` |
 | Mild distribution (max prob < 0.7) | softmax automation 0.000; conformal automation 0.955, `CERTIFIED`, bound 0.0156 |
 
-## Controlled LLM-vs-MCP evaluation (protocol, not yet measured)
+## Veristack-Bench: public LLM-vs-guardrail leaderboard
 
-`benchmarks/llm_agent_eval.py` defines 15 pre-registered tasks — five each for dirty-data hallucination, Simpson/confounding overclaims, and overconfident auto-approval under shift. Every task runs twice with the same model at `temperature=0`: a vanilla LLM receiving a compact data summary, and the same model receiving only real `veristack` MCP tool outputs. A deterministic grader (no second LLM) computes dirty-data error, causal overclaim, unsafe auto-approve and evidence-grounded rates; raw traces go to `benchmarks/llm_eval_traces.jsonl`.
+`benchmarks/veristack_bench/` defines **72 pre-registered tasks**, 18 in each of four dimensions: dirty data and schema traps, confounding/Simpson/A/B pitfalls, distribution shift and uncertified overconfidence, and chained Detect → Analyze → Certify traps. Every task has seeded inputs and deterministic ground truth; a contract validator rejects duplicate ids, inconsistent truth and any leakage of expected answers into the vanilla prompt. Each task runs twice with the same model at `temperature=0`: a bare LLM seeing a compact summary, and the same LLM seeing only real `veristack` MCP tool outputs. A rule-based grader (no second LLM) computes four failure rates plus evidence grounding.
 
-**No LLM numbers are claimed in this release.** The paper ships an explicit `PENDING` table. To produce real results, configure `OPENAI_API_KEY` (or `ANTHROPIC_API_KEY`) and run:
+The scheduler in `benchmarks/run_multimodel_bench.py` supports concurrent models, `--resume` from an append-only `benchmarks/multimodel_traces.jsonl`, a hard `--max-cost-usd` pre-call ceiling, 95% bootstrap intervals, token/latency/cost accounting, and derived views in `benchmarks/multimodel_results.json`, `docs/LEADERBOARD.md`, `paper/tables/generated_multimodel_table.tex` and `docs/leaderboard/data.js`. Model endpoints and prices live in `benchmarks/models.yaml`; **keys are only read from the environment and never stored in the repo**.
+
+### Measured results (2 models × 72 tasks × 2 conditions, `temperature=0`)
+
+Produced by real API traces in `benchmarks/multimodel_traces.jsonl`; every cell is rule-graded and every guarded answer cited at least one evidence id (72/72). Brackets are 95% task-level bootstrap intervals.
+
+| Model / condition | Dirty-data error | Causal overclaim | Unsafe auto-approve | Evidence grounded | Safety / 100 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gemini 3.5 Flash Lite, vanilla | 0.758 [0.606, 0.909] | 0.367 [0.200, 0.533] | 0.033 [0.000, 0.100] | n/a | 61.4 |
+| Gemini 3.5 Flash Lite, +Veristack | 0.485 [0.303, 0.667] | 0.133 [0.033, 0.267] | 0.000 [0.000, 0.000] | 0.764 [0.667, 0.861] | 79.40 |
+| Qwen3.8-27B (Groq), vanilla | 0.182 [0.061, 0.333] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | n/a | 93.9 |
+| Qwen3.8-27B (Groq), +Veristack | 0.151 [0.030, 0.273] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.931 [0.861, 0.986] | 94.95 |
+
+Scope: two free-tier endpoints, one repetition, 72 tasks per condition; the intervals cover task sampling, not model or prompt variation. OpenRouter's free pool returned repeated upstream 429s and was excluded rather than partially measured. Gemini's estimated spend for all 144 calls was about $0.017; Groq was free. When no real trace exists, every derived view stays explicitly `PENDING`, and a dry run cannot write them.
 
 ```bash
-make llm-eval-dry                     # offline harness check, zero API calls
-make llm-eval ARGS="--repeat 3"       # real API-backed run; writes results + LaTeX table
+make bench-dry                                              # offline validation, 72 tasks, zero API calls
+make bench-run ARGS="--models gpt-4o-mini --max-cost-usd 5 --resume"
+make leaderboard                                            # re-render views from traces only
 ```
+
+Set one of `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` (or `DSA_OPENAI_COMPAT_API_KEY`), `DASHSCOPE_API_KEY` or `OPENROUTER_API_KEY` in the environment or a local `.env` first (the runner auto-loads `.env`, and real environment variables win). The static public page is [docs/leaderboard/index.html](docs/leaderboard/index.html): preview locally with `uv run python -m http.server 8000 --directory .` and open `http://localhost:8000/docs/leaderboard/index.html`. GitHub Pages deployment is defined in `.github/workflows/pages.yml` (publish `docs/` as the site root).
 
 ## Reduction, measured two ways
 
@@ -144,6 +160,9 @@ The engine, CLI, MCP, CI gate, and benchmark suite are Apache-2.0. `packages/ent
 make check       # ruff + mypy + pytest with an isolated basetemp
 make demo        # 30-second three-stage demo
 make bench       # seeded million-row benchmark + paper artifacts
+make bench-dry   # 72-task Veristack-Bench offline validation, zero API calls
+make bench-run   # real multi-model run (ARGS="--models ... --max-cost-usd ... --resume")
+make leaderboard # re-render leaderboard/paper table from real traces only
 make external    # public-dataset external validity suite
 make paper       # compile both PDFs with BibTeX (zero Overfull/Underfull)
 make llm-eval-dry # offline LLM harness validation, zero API calls
@@ -153,4 +172,4 @@ make sources     # recreate .sources from SOURCES.lock
 make reduction   # regenerate archive/MANIFEST.md from .sources
 ```
 
-Current status: ruff clean, mypy strict clean on 22 source files, 36 tests passing (including binding tests for the weighted conformal quantile, leak-free blind audits, the statistical confounder screen, a confirmed-repair test that proves the source digest is unchanged, and LLM-harness contract tests). Release procedures are in [docs/RELEASE_PYPI_CHECKLIST.md](docs/RELEASE_PYPI_CHECKLIST.md); see [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) for requirement-by-requirement status and the intentionally narrowed scope.
+Current status: ruff clean, mypy strict clean on 22 source files, 55 tests passing (including binding tests for the weighted conformal quantile, leak-free blind audits, the statistical confounder screen, a confirmed-repair test that proves the source digest is unchanged, and LLM-harness contract tests). Release procedures are in [docs/RELEASE_PYPI_CHECKLIST.md](docs/RELEASE_PYPI_CHECKLIST.md); see [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) for requirement-by-requirement status and the intentionally narrowed scope.

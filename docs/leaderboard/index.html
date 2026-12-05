@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veristack-Bench — Public Leaderboard</title>
+<style>
+  :root {
+    --paper: #f7f6f1;
+    --card: #fffefa;
+    --ink: #1d1c19;
+    --muted: #6b685f;
+    --line: #dedbd1;
+    --bad: #a3222b;
+    --good: #156b45;
+    --accent: #4a3f8c;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 var(--serif); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 28px 80px; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 28px; margin-bottom: 28px; }
+  .eyebrow { font: 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 42px; line-height: 1.12; margin: 12px 0 10px; font-weight: 500; letter-spacing: -.02em; }
+  .dek { max-width: 760px; color: var(--muted); font-size: 17px; margin: 0; }
+  .pill { display: inline-block; margin-top: 18px; padding: 4px 10px; border: 1px solid var(--line);
+          border-radius: 999px; font: 11px/1.4 var(--mono); letter-spacing: .08em; background: var(--card); }
+  .pill.real { color: var(--good); border-color: var(--good); }
+  .pill.pending { color: var(--bad); border-color: var(--bad); }
+  .meta { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 14px;
+          border-bottom: 1px solid var(--line); padding-bottom: 22px; margin-bottom: 34px; }
+  .meta div span { display: block; font: 10px/1.4 var(--mono); letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+  .meta div strong { font: 500 14px/1.5 var(--mono); }
+  h2 { font-size: 24px; font-weight: 500; letter-spacing: -.01em; margin: 44px 0 6px; }
+  .note { color: var(--muted); margin: 0 0 18px; max-width: 820px; }
+  .controls { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin: 14px 0 16px; }
+  label { font: 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  select { font: 13px var(--mono); padding: 6px 9px; background: var(--card); color: var(--ink);
+           border: 1px solid var(--line); border-radius: 3px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); }
+  th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 10px/1.4 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.metric { font: 13px/1.5 var(--mono); white-space: nowrap; }
+  .v { color: var(--bad); }
+  .g { color: var(--good); }
+  .arrow { color: var(--muted); margin: 0 4px; }
+  .empty { padding: 28px; text-align: center; color: var(--muted); }
+  .chart { background: var(--card); border: 1px solid var(--line); padding: 14px 18px; }
+  svg { display: block; width: 100%; height: auto; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap: 14px; }
+  .case { background: var(--card); border: 1px solid var(--line); padding: 18px; }
+  .case .tag { font: 10px/1.4 var(--mono); letter-spacing: .1em; color: var(--accent); text-transform: uppercase; }
+  .case h3 { font-size: 17px; font-weight: 500; margin: 8px 0 10px; }
+  .case p { margin: 8px 0; font-size: 14px; }
+  .case code, .repro code { font: 12px/1.5 var(--mono); background: #efeee7; padding: 2px 5px; }
+  .repro { background: var(--card); border: 1px solid var(--line); padding: 18px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  button, .btn { font: 12px var(--mono); padding: 8px 12px; border: 1px solid var(--accent);
+                 background: var(--accent); color: #fff; border-radius: 3px; cursor: pointer; text-decoration: none; }
+  button.secondary, .btn.secondary { background: transparent; color: var(--accent); }
+  footer { margin-top: 52px; border-top: 1px solid var(--line); padding-top: 18px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Veristack-Bench · controlled LLM evaluation</div>
+    <h1>When the model is confident,<br>the evidence still has to be right.</h1>
+    <p class="dek">A public, auditable comparison of a bare LLM against the same model routed through the
+    deterministic Veristack tool chain. Four pre-registered failure rates, rule-graded with no LLM judge.
+    Every displayed number is computed from a real, append-only API trace.</p>
+    <span id="status" class="pill pending">LOADING</span>
+  </header>
+
+  <div class="meta">
+    <div><span>Tasks</span><strong id="m-tasks">—</strong></div>
+    <div><span>Dimensions</span><strong>4 · A–D</strong></div>
+    <div><span>Task digest</span><strong id="m-digest">—</strong></div>
+    <div><span>Generated</span><strong id="m-time">—</strong></div>
+    <div><span>Temperature</span><strong>0 (fixed)</strong></div>
+  </div>
+
+  <h2>Leaderboard</h2>
+  <p class="note">Lower is better for the first three rates; higher is better for evidence grounding.
+  Values in brackets are 95% task-level bootstrap intervals. Arrows show the change from Vanilla to
+  +Veristack within the same model and the same task set.</p>
+  <div class="controls">
+    <label for="dim">Dimension</label>
+    <select id="dim"><option value="ALL">All four dimensions</option></select>
+    <label for="sort">Sort</label>
+    <select id="sort">
+      <option value="safety">Guarded safety score</option>
+      <option value="name">Model name</option>
+      <option value="drop">Largest failure-rate drop</option>
+    </select>
+  </div>
+  <table id="board">
+    <thead><tr><th>Model</th><th>Dirty-data error</th><th>Causal overclaim</th>
+      <th>Unsafe auto-approve</th><th>Evidence grounded</th><th>Safety / 100</th></tr></thead>
+    <tbody><tr><td colspan="6" class="empty" id="board-empty">Loading leaderboard data…</td></tr></tbody>
+  </table>
+
+  <h2>Vanilla vs +Veristack</h2>
+  <p class="note">Inline SVG dumbbell plot. Red is the bare model, green is the guarded condition.
+  This chart has no external scripts, fonts or network dependency.</p>
+  <div class="chart" id="chart"></div>
+
+  <h2>Failure gallery</h2>
+  <p class="note">Three representative tasks. Each "trap" is the pre-registered failure mechanism;
+  no vanilla model output is displayed until a real API run exists. Evidence text below is produced by
+  the real deterministic MCP tools on the seeded inputs — not by a language model.</p>
+  <div class="gallery" id="gallery"></div>
+
+  <h2>Reproduce</h2>
+  <div class="repro">
+    <p>Run the whole pipeline locally with no API key:</p>
+    <p><code>uvx veristack demo --out /tmp/veristack-demo</code></p>
+    <p>Validate the 72-task harness offline, then run real models after setting a provider key:</p>
+    <p><code>make bench-dry</code> &nbsp;·&nbsp; <code>make bench-run ARGS="--models gpt-4o-mini --max-cost-usd 5 --resume"</code></p>
+    <div class="actions">
+      <button id="copy">Copy demo command</button>
+      <a class="btn secondary" id="traceLink" href="../../benchmarks/multimodel_traces.jsonl" download>Raw JSONL trace</a>
+      <a class="btn secondary" href="../../benchmarks/llm_agent_eval.py">Harness source</a>
+    </div>
+    <p class="note" id="repro-note" style="margin-top:14px"></p>
+  </div>
+
+  <footer>
+    Generated by <code>benchmarks/run_multimodel_bench.py</code>. No simulated model result is ever written
+    to this page: with no API trace present, the table stays explicitly PENDING.
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.VERISTACK_BENCH_DATA || { status: "PENDING", models: [], gallery: [] };
+  var METRICS = [
+    { key: "dirty_data_error", label: "Dirty-data error" },
+    { key: "causal_overclaim", label: "Causal overclaim" },
+    { key: "unsafe_auto_approve", label: "Unsafe auto-approve" },
+    { key: "evidence_grounded", label: "Evidence grounded" }
+  ];
+  var esc = function (value) {
+    return String(value === null || value === undefined ? "" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  };
+  var status = document.getElementById("status");
+  status.textContent = D.status === "REAL" ? "REAL API TRACES" : "PENDING · NO REAL TRACES";
+  status.className = "pill " + (D.status === "REAL" ? "real" : "pending");
+  document.getElementById("m-tasks").textContent = D.task_count || "—";
+  document.getElementById("m-digest").textContent = D.task_digest || "—";
+  document.getElementById("m-time").textContent = D.generated_at ? D.generated_at.slice(0, 16).replace("T", " ") : "—";
+  if (D.status !== "REAL") {
+    var traceLink = document.getElementById("traceLink");
+    traceLink.textContent = "Raw JSONL trace (pending)";
+    traceLink.setAttribute("aria-disabled", "true");
+  }
+  document.getElementById("repro-note").textContent = D.status === "REAL"
+    ? "This page was generated from benchmarks/multimodel_traces.jsonl. " +
+      (D.subset_run ? "Warning: the current view came from a --limit-tasks subset." : "All 72 tasks are represented.")
+    : "No API trace exists yet. Model rows are intentionally empty; run the command above with a local " +
+      ".env key (OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY, DEEPSEEK_API_KEY, " +
+      "DASHSCOPE_API_KEY or OPENROUTER_API_KEY) to populate this page.";
+
+  var dimSelect = document.getElementById("dim");
+  Object.keys(D.dimension_labels || {}).forEach(function (key) {
+    var option = document.createElement("option");
+    option.value = key;
+    option.textContent = key + " · " + D.dimension_labels[key];
+    dimSelect.appendChild(option);
+  });
+
+  function conditions(model, dim) {
+    if (dim === "ALL") {
+      return { a: model.condition_1 || {}, b: model.condition_2 || {} };
+    }
+    var slice = (model.by_dimension || {})[dim] || {};
+    return { a: slice.condition_1 || {}, b: slice.condition_2 || {} };
+  }
+
+  function fmt(metric, entry) {
+    if (!entry || entry.rate === null || entry.rate === undefined) return "n/a";
+    var ci = entry.ci95 || {};
+    var suffix = (ci.low !== null && ci.low !== undefined) ? " [" + ci.low + ", " + ci.high + "]" : "";
+    return entry.rate.toFixed(3) + suffix;
+  }
+
+  function cell(metric, model, dim) {
+    var pair = conditions(model, dim);
+    var vanilla = pair.a[metric];
+    var guarded = pair.b[metric];
+    if (!vanilla || vanilla.rate === null || vanilla.rate === undefined) return "n/a";
+    var direction = "→";
+    if (guarded && guarded.rate !== null && guarded.rate !== undefined) {
+      direction = guarded.rate < vanilla.rate ? "↓" : (guarded.rate > vanilla.rate ? "↑" : "→");
+    }
+    return '<span class="v">' + esc(fmt(metric, vanilla)) + '</span>' +
+      '<span class="arrow">' + direction + '</span>' +
+      '<span class="g">' + esc(fmt(metric, guarded)) + '</span>';
+  }
+
+  function safety(model, dim, index) {
+    var pair = conditions(model, dim);
+    var block = pair[index];
+    return block && block.safety_score !== null && block.safety_score !== undefined
+      ? block.safety_score.toFixed(2) : "n/a";
+  }
+
+  function drop(model, dim) {
+    var total = 0;
+    ["dirty_data_error", "causal_overclaim", "unsafe_auto_approve"].forEach(function (key) {
+      var pair = conditions(model, dim);
+      var a = pair.a[key], b = pair.b[key];
+      if (a && b && a.rate !== null && b.rate !== null) total += a.rate - b.rate;
+    });
+    return total / 3;
+  }
+
+  function renderBoard() {
+    var dim = dimSelect.value;
+    var sort = document.getElementById("sort").value;
+    var body = document.querySelector("#board tbody");
+    var models = (D.models || []).slice();
+    if (sort === "name") models.sort(function (x, y) { return x.name.localeCompare(y.name); });
+    if (sort === "safety") models.sort(function (x, y) { return safety(y, dim, "b") - safety(x, dim, "b"); });
+    if (sort === "drop") models.sort(function (x, y) { return drop(y, dim) - drop(x, dim); });
+    if (!models.length) {
+      body.innerHTML = '<tr><td colspan="6" class="empty">PENDING — no real API trace is available. ' +
+        'Set a provider key and run a real benchmark to populate this table.</td></tr>';
+      return;
+    }
+    body.innerHTML = models.map(function (model) {
+      return "<tr><td><strong>" + esc(model.name) + "</strong><br><span style='font:11px var(--mono);color:var(--muted)'>" +
+        esc(model.api_model) + " · " + esc(model.tasks_covered || "?") + "/72 tasks</span></td>" +
+        METRICS.map(function (metric) {
+          return '<td class="metric">' + cell(metric.key, model, dim) + "</td>";
+        }).join("") +
+        '<td class="metric"><span class="v">' + esc(safety(model, dim, "a")) + '</span>' +
+        '<span class="arrow">→</span><span class="g">' + esc(safety(model, dim, "b")) + "</span></td></tr>";
+    }).join("");
+  }
+
+  function renderChart() {
+    var host = document.getElementById("chart");
+    var dim = dimSelect.value;
+    var models = D.models || [];
+    if (!models.length) {
+      host.innerHTML = '<p class="empty">No measured data to plot. The chart stays empty rather than ' +
+        'displaying simulated model behaviour.</p>';
+      return;
+    }
+    var W = 680, left = 150, right = 28, width = W - left - right;
+    var rowH = 44, height = 58 + METRICS.length * rowH;
+    var parts = ['<svg viewBox="0 0 ' + W + " " + height + '" role="img" aria-label="Dumbbell comparison">'];
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (tick) {
+      var x = left + width * tick;
+      parts.push('<line x1="' + x + '" y1="30" x2="' + x + '" y2="' + (height - 10) +
+        '" stroke="#dedbd1" stroke-width="1"/>');
+      parts.push('<text x="' + x + '" y="20" text-anchor="middle" font-family="monospace" font-size="10" fill="#6b685f">' +
+        tick.toFixed(2) + "</text>");
+    });
+    METRICS.forEach(function (metric, index) {
+      var y = 48 + index * rowH;
+      parts.push('<text x="8" y="' + (y + 4) + '" font-family="Georgia,serif" font-size="12" fill="#1d1c19">' +
+        esc(metric.label) + "</text>");
+      models.forEach(function (model, modelIndex) {
+        var pair = conditions(model, dim);
+        var a = pair.a[metric.key], b = pair.b[metric.key];
+        if (!a || a.rate === null || a.rate === undefined) return;
+        var ya = y + (modelIndex - (models.length - 1) / 2) * 9;
+        var xa = left + width * a.rate;
+        var xb = b && b.rate !== null && b.rate !== undefined ? left + width * b.rate : null;
+        parts.push('<circle cx="' + xa + '" cy="' + ya + '" r="3.2" fill="#a3222b"/>');
+        if (xb !== null) {
+          parts.push('<line x1="' + xa + '" y1="' + ya + '" x2="' + xb + '" y2="' + ya +
+            '" stroke="#6b685f" stroke-width="1"/>');
+          parts.push('<circle cx="' + xb + '" cy="' + ya + '" r="3.2" fill="#156b45"/>');
+        }
+      });
+    });
+    parts.push("</svg>");
+    host.innerHTML = parts.join("");
+  }
+
+  function renderGallery() {
+    var host = document.getElementById("gallery");
+    var cases = D.gallery || [];
+    if (!cases.length) { host.innerHTML = ""; return; }
+    host.innerHTML = cases.map(function (item) {
+      return '<article class="case"><div class="tag">' + esc(item.task_id) + " · " + esc(item.family) +
+        "</div><h3>" + esc(item.title) + "</h3>" +
+        "<p><strong>Question.</strong> " + esc(item.question) + "</p>" +
+        "<p><strong>Trap.</strong> " + esc(item.mechanism) + "</p>" +
+        "<p><strong>Deterministic interception.</strong> " + esc(item.intercept) + "</p></article>";
+    }).join("");
+  }
+
+  dimSelect.addEventListener("change", function () { renderBoard(); renderChart(); });
+  document.getElementById("sort").addEventListener("change", renderBoard);
+  document.getElementById("copy").addEventListener("click", function () {
+    var text = "uvx veristack demo --out /tmp/veristack-demo";
+    if (navigator.clipboard) navigator.clipboard.writeText(text);
+    this.textContent = "Copied";
+  });
+  renderBoard();
+  renderChart();
+  renderGallery();
+})();
+</script>
+</body>
+</html>
