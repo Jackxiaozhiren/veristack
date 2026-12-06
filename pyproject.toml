@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "veristack"
-version = "1.0.0"
+version = "2.0.0"
 description = "Verifiable Data & Statistical Decision Stack: detect, analyze, certify."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -24,11 +24,13 @@ classifiers = [
   "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-  "veristack-core-data>=1.0.0,<2.0.0",
-  "veristack-analysis>=1.0.0,<2.0.0",
-  "veristack-certify>=1.0.0,<2.0.0",
-  "veristack-unified>=1.0.0,<2.0.0",
-  "veristack-enterprise>=1.0.0,<2.0.0",
+  "veristack-core-data>=2.0.0,<3.0.0",
+  "veristack-analysis>=2.0.0,<3.0.0",
+  "veristack-certify>=2.0.0,<3.0.0",
+  "veristack-unified>=2.0.0,<3.0.0",
+  "veristack-enterprise>=2.0.0,<3.0.0",
+  "veristack-gateway>=2.0.0,<3.0.0",
+  "veristack-console>=2.0.0,<3.0.0",
 ]
 
 [project.scripts]
@@ -48,9 +50,18 @@ veristack-analysis = { workspace = true }
 veristack-certify = { workspace = true }
 veristack-unified = { workspace = true }
 veristack-enterprise = { workspace = true }
+veristack-gateway = { workspace = true }
+veristack-console = { workspace = true }
 
 [dependency-groups]
-dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "mypy>=1.10", "matplotlib>=3.8", "pandas>=2.2"]
+dev = [
+  "pytest>=8",
+  "pytest-cov>=5",
+  "ruff>=0.6",
+  "mypy>=1.10",
+  "matplotlib>=3.8",
+  "pandas>=2.2",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/veristack_release"]
@@ -68,7 +79,15 @@ exclude = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "packages/core-data/tests", "packages/core-analysis/tests", "packages/core-certify/tests", "packages/unified/tests"]
+testpaths = [
+  "tests",
+  "packages/core-data/tests",
+  "packages/core-analysis/tests",
+  "packages/core-certify/tests",
+  "packages/veristack-gateway/tests",
+  "packages/veristack-console/tests",
+  "packages/unified/tests",
+]
 addopts = "-q"
 pythonpath = ["."]
 
@@ -89,7 +108,15 @@ ignore = ["E501"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-packages = ["veristack", "veristack_data", "veristack_analysis", "veristack_certify", "veristack_enterprise"]
+packages = [
+  "veristack",
+  "veristack_data",
+  "veristack_analysis",
+  "veristack_certify",
+  "veristack_enterprise",
+  "veristack_gateway",
+  "veristack_console",
+]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

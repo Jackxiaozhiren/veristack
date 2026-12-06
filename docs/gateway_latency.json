@@ -1,0 +1,35 @@
+{
+  "calls": 1500,
+  "workers": 8,
+  "baseline_backend": {
+    "n": 1500,
+    "mean_ms": 0.0018,
+    "p50_ms": 0.0017,
+    "p95_ms": 0.0021,
+    "p99_ms": 0.003,
+    "max_ms": 0.0062
+  },
+  "with_gateway": {
+    "n": 1500,
+    "mean_ms": 1.6574,
+    "p50_ms": 1.6155,
+    "p95_ms": 1.9431,
+    "p99_ms": 2.4278,
+    "max_ms": 2.9548
+  },
+  "gateway_concurrent": {
+    "n": 1500,
+    "mean_ms": 6.7637,
+    "p50_ms": 6.6129,
+    "p95_ms": 9.232,
+    "p99_ms": 10.7304,
+    "max_ms": 13.8786
+  },
+  "overhead_p50_ms": 1.6138,
+  "overhead_p99_ms": 2.4249,
+  "ledger": {
+    "verified": true,
+    "detail": "3051 events verified"
+  },
+  "notes": "Single process, local disk, JSONL ledger with fsync per event and SQLite WAL with one connection per operation. The no-op backend isolates interception cost from detector cost."
+}

@@ -1,0 +1,17 @@
+.git
+.venv
+.sources
+.external_data
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.veristack
+bench_data
+dist
+paper
+docs
+benchmarks
+tests
+*.pdf
+*.aux
+*.log

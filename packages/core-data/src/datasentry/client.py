@@ -616,6 +616,49 @@ class DataSentry:
             cached = self._incremental_cached(path, dataset_id, table_name)
             if cached is not None:
                 return cached
+        return self._scan_handle(
+            spec,
+            dataset_id=dataset_id,
+            config=config,
+            references=references,
+            on_progress=on_progress,
+        )
+
+    def scan_spec(
+        self,
+        spec: DataSourceSpec,
+        *,
+        dataset_id: str | None = None,
+        config: ScanConfig | None = None,
+        references: list[TableReference] | None = None,
+        on_progress: Callable[[int, int, str], None] | None = None,
+    ) -> tuple[ScanRun, list[DetectorRun], list[Issue]]:
+        """Scan a pre-built data source spec (Veristack 2.0: object stores, Iceberg).
+
+        ``scan_file`` derives the spec from a path or URI; callers that need an
+        explicit connector (S3 prefixes, MinIO endpoints, Iceberg metadata
+        snapshots) build the spec themselves and hand it here. The same
+        detection runner, scoring and persistence path is used, so a remote
+        source is never a second, weaker scan implementation.
+        """
+        resolved_id = dataset_id or spec.options.get("dataset_id") or spec.table_name or "dataset"
+        return self._scan_handle(
+            spec,
+            dataset_id=resolved_id,
+            config=config,
+            references=references,
+            on_progress=on_progress,
+        )
+
+    def _scan_handle(
+        self,
+        spec: DataSourceSpec,
+        *,
+        dataset_id: str,
+        config: ScanConfig | None,
+        references: list[TableReference] | None,
+        on_progress: Callable[[int, int, str], None] | None,
+    ) -> tuple[ScanRun, list[DetectorRun], list[Issue]]:
         read_started = time.perf_counter()
         handle = default_registry().open(spec)
         try:

@@ -28,6 +28,7 @@ class ScanSummary:
     issue_types: dict[str, int] = field(default_factory=dict)
     detector_count: int = 0
     workspace: str = ""
+    dataset_fingerprint: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -41,6 +42,7 @@ class ScanSummary:
             "issue_types": dict(self.issue_types),
             "detector_count": self.detector_count,
             "workspace": self.workspace,
+            "dataset_fingerprint": self.dataset_fingerprint,
         }
 
 
@@ -91,6 +93,187 @@ def scan_dataset(
             issue_types=types,
             detector_count=len(runs),
             workspace=str(ws),
+            dataset_fingerprint=_fingerprint_of(scan),
+        )
+    finally:
+        client.close()
+
+
+def _fingerprint_of(scan: Any) -> str:
+    """Content fingerprint for a completed scan (file bytes or remote content hash)."""
+    fingerprint = getattr(scan, "fingerprint", None)
+    if fingerprint is None:
+        return ""
+    for value in (
+        getattr(fingerprint, "content_sample_hash", None),
+        getattr(fingerprint, "file_sha256", None),
+        getattr(fingerprint, "schema_hash", None),
+    ):
+        if isinstance(value, str) and value:
+            return value
+    return ""
+
+
+def redact_source(source: str) -> str:
+    """Strip credentials from a DSN before it can reach a report or an artifact."""
+    if "://" not in source:
+        return source
+    scheme, rest = source.split("://", 1)
+    if "@" not in rest:
+        return source
+    credentials, tail = rest.rsplit("@", 1)
+    user = credentials.split(":", 1)[0]
+    return f"{scheme}://{user}:***@{tail}"
+
+
+def build_source_spec(
+    source: str,
+    *,
+    table_name: str | None = None,
+    s3_endpoint: str | None = None,
+    schema: str | None = None,
+) -> Any:
+    """Map a CLI ``--source`` value onto an explicit data-source spec.
+
+    Kept in one place so the CLI, the Airflow operator and the dbt sidecar all
+    resolve a URI the same way; a URI that nobody can open is rejected here
+    rather than half-read as a local path.
+    """
+    from datasentry_core.connectors.spec import DataSourceSpec, DataSourceType
+
+    lowered = source.lower()
+    dataset_id = table_name or source.rsplit("/", 1)[-1] or "dataset"
+    if lowered.startswith(("postgresql://", "postgres://")):
+        options: dict[str, Any] = {"dsn": source, "dataset_id": dataset_id}
+        if schema:
+            options["schema"] = schema
+        return DataSourceSpec(
+            source_type=DataSourceType.POSTGRESQL,
+            table_name=table_name,
+            options=options,
+        )
+    if lowered.startswith("mysql://"):
+        return DataSourceSpec(
+            source_type=DataSourceType.MYSQL,
+            table_name=table_name,
+            options={"dsn": source, "dataset_id": dataset_id},
+        )
+    if lowered.startswith("iceberg://"):
+        return DataSourceSpec(
+            source_type=DataSourceType.ICEBERG,
+            path=source[len("iceberg://"):],
+            options={"dataset_id": dataset_id},
+        )
+    if lowered.startswith(("s3://", "gs://", "az://")):
+        is_metadata = lowered.endswith("metadata.json") or "/metadata/" in lowered
+        options = {"dataset_id": dataset_id}
+        if s3_endpoint:
+            options["s3_endpoint"] = s3_endpoint
+            options["s3_url_style"] = "path"
+            options["s3_use_ssl"] = "false"
+        source_type = DataSourceType.ICEBERG if is_metadata else DataSourceType.OBJECT_STORE
+        return DataSourceSpec(source_type=source_type, path=source, options=options)
+    raise ValueError(
+        f"unsupported --source value: {redact_source(source)} "
+        "(expected postgresql://, mysql://, s3://, gs:// or az://)"
+    )
+
+
+def scan_source(
+    source: str | Path,
+    *,
+    table_name: str | None = None,
+    workspace: str | Path | None = None,
+    s3_endpoint: str | None = None,
+    schema: str | None = None,
+    enforce_containment: bool = True,
+) -> ScanSummary:
+    """Scan a local path, a remote DSN or an object-store URI through one entry point.
+
+    Local files keep the v1 ``scan_file`` route; directories and remote sources
+    go through ``scan_spec`` with an explicitly built connector spec, so
+    connector choice is never inferred from a string a client controls.
+    """
+    from datasentry_core.connectors.spec import DataSourceSpec, DataSourceType
+
+    text = str(source)
+    if "://" in text:
+        return scan_spec(
+            source=text,
+            table_name=table_name,
+            workspace=workspace,
+            s3_endpoint=s3_endpoint,
+            schema=schema,
+        )
+    path = Path(text).expanduser()
+    if path.is_file() and path.name.endswith("metadata.json"):
+        from datasentry_core.connectors.spec import DataSourceSpec, DataSourceType
+
+        spec = DataSourceSpec(
+            source_type=DataSourceType.ICEBERG,
+            path=str(path.resolve()),
+            options={"dataset_id": path.parent.parent.name or path.stem},
+        )
+        return _scan_explicit(spec, label=str(path), workspace=workspace)
+    if path.is_dir():
+        spec = DataSourceSpec(
+            source_type=DataSourceType.OBJECT_STORE,
+            path=str(path.resolve()),
+            options={"dataset_id": path.name},
+        )
+        return _scan_explicit(
+            spec,
+            label=str(path),
+            workspace=workspace or path.parent,
+        )
+    return scan_dataset(path, workspace=workspace, enforce_containment=enforce_containment)
+
+
+def scan_spec(
+    *,
+    source: str,
+    table_name: str | None = None,
+    workspace: str | Path | None = None,
+    s3_endpoint: str | None = None,
+    schema: str | None = None,
+) -> ScanSummary:
+    """Scan with an explicitly constructed spec (postgres/mysql/object store/iceberg)."""
+    spec = build_source_spec(source, table_name=table_name, s3_endpoint=s3_endpoint, schema=schema)
+    return _scan_explicit(spec, label=redact_source(source), workspace=workspace)
+
+
+def _scan_explicit(spec: Any, *, label: str, workspace: str | Path | None) -> ScanSummary:
+    ws = Path(workspace).expanduser().resolve() if workspace else Path.cwd()
+    ws.mkdir(parents=True, exist_ok=True)
+    client = _client(ws, enforce_containment=False)
+    dataset_id = str(spec.options.get("dataset_id") or spec.table_name or "dataset")
+    try:
+        scan, runs, issues = client.scan_spec(spec, dataset_id=dataset_id)
+        score = client.quality_score(scan.id)
+        dims = {
+            str(key): float(value)
+            for key, value in (score.dimensions if score is not None else {}).items()
+            if value is not None
+        }
+        counts: dict[str, int] = {}
+        types: dict[str, int] = {}
+        for issue in issues:
+            name = issue.severity.value if hasattr(issue.severity, "value") else str(issue.severity)
+            counts[name] = counts.get(name, 0) + 1
+            issue_type = str(issue.issue_type)
+            types[issue_type] = types.get(issue_type, 0) + 1
+        return ScanSummary(
+            scan_id=scan.id,
+            dataset_id=scan.dataset_id,
+            dataset_path=label,
+            overall=float(score.overall) if score is not None else 0.0,
+            dimensions=dims,
+            issue_count=len(issues),
+            severity_counts=counts,
+            issue_types=types,
+            detector_count=len(runs),
+            workspace=str(ws),
+            dataset_fingerprint=_fingerprint_of(scan),
         )
     finally:
         client.close()

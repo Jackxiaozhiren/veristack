@@ -8,6 +8,10 @@ from datasentry_core.connectors.duckdb import DuckdbConnector
 from datasentry_core.connectors.errors import UnsupportedFormatError
 from datasentry_core.connectors.jsonl import JsonlConnector
 from datasentry_core.connectors.mysql import MySQLConnector
+from datasentry_core.connectors.object_store import (
+    IcebergConnector,
+    ParquetObjectStoreConnector,
+)
 from datasentry_core.connectors.parquet import ParquetConnector
 from datasentry_core.connectors.postgres import PostgresConnector
 from datasentry_core.connectors.remote_file import RemoteFileConnector
@@ -49,7 +53,7 @@ class ConnectorRegistry:
 
 
 def default_registry() -> ConnectorRegistry:
-    """默认注册表：文件型连接器 + DuckDB/SQLite 文件连接器（Step 38/54）+ PostgreSQL（Step 55）。"""
+    """默认注册表：文件型 + DuckDB/SQLite + PostgreSQL/MySQL + 对象存储/Iceberg（2.0）。"""
     registry = ConnectorRegistry()
     registry.register(CsvConnector())
     registry.register(ParquetConnector())
@@ -60,4 +64,6 @@ def default_registry() -> ConnectorRegistry:
     registry.register(PostgresConnector())
     registry.register(MySQLConnector())
     registry.register(RemoteFileConnector())
+    registry.register(ParquetObjectStoreConnector())
+    registry.register(IcebergConnector())
     return registry

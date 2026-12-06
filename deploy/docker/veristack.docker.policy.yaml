@@ -1,0 +1,92 @@
+# Veristack runtime policy. Every tool call that reaches `veristack gateway` is
+# resolved here before it can touch data. Unlisted tools are refused (fail closed).
+#
+# Three autonomy levels:
+#   ALLOW_READ         read-only call that passed the gates declared on the rule
+#   REQUIRE_APPROVAL   reversible write paused for a human in the console
+#   HARD_BLOCK         refused in code with a reason_code and remediation
+version: 1
+description: >
+  Compose demo policy. Same three-level semantics as the reference policy, with
+  min_quality_score raised to 80 so the seeded warehouse table is refused, plus
+  a table-level rule that keeps billing tables out of automation entirely.
+
+gates:
+  # Demo threshold: seed table analytics.orders_dirty scores 78.6, so the
+  # gateway refuses a decision on it while analytics.orders (93.3) passes.
+  min_quality_score: 80.0
+  max_critical: 0
+  require_confounder_free: true
+  require_certified: true
+  min_expected_ess_pct: 10.0
+  max_evidence_age_seconds: 3600
+
+approval:
+  ttl_seconds: 900
+  approvers_required: 1
+
+default:
+  decision: HARD_BLOCK
+  action: write
+  gates: []
+  note: unlisted tools are refused by design
+
+tools:
+  scan_data_quality:
+    decision: ALLOW_READ
+    action: read
+    # The scanner produces the quality gate; gating it on its own output would recurse.
+    gates: []
+    timeout_ms: 120000
+
+  scan_source:
+    decision: ALLOW_READ
+    action: read
+    # Remote scan used to make warehouse evidence auditable; it reads only and
+    # takes a VERISTACK_* credential alias, never a literal DSN.
+    gates: []
+    timeout_ms: 180000
+
+  certify_automation_rate:
+    decision: ALLOW_READ
+    action: read
+    gates: []
+    timeout_ms: 60000
+
+  run_verifiable_analysis:
+    decision: ALLOW_READ
+    action: read
+    # Analysis must not run on data that failed the quality gate.
+    gates: [quality]
+    timeout_ms: 120000
+
+  propose_safe_repair:
+    decision: ALLOW_READ
+    action: read
+    gates: []
+    timeout_ms: 60000
+
+  apply_repair:
+    decision: REQUIRE_APPROVAL
+    action: write
+    gates: [quality]
+    timeout_ms: 120000
+    note: writes a repaired copy plus rollback artifacts; never overwrites the source
+
+  publish_decision:
+    decision: REQUIRE_APPROVAL
+    action: write
+    # ESS is available to the bench harness (task metadata) but not to file scans,
+    # so the reference file policy gates on the three facts the pipeline produces.
+    gates: [quality, confounding, certification]
+    timeout_ms: 30000
+    note: publishes an immutable decision record for a local file or a remote table after all gates pass
+
+tables:
+  # Example table-level rule: production billing writes are never automated.
+  "analytics.billing_*":
+    decision: HARD_BLOCK
+    action: write
+    gates: [quality]
+    tools: ["apply_repair", "publish_decision"]
+    note: billing tables are change-managed outside this gateway

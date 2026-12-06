@@ -1,0 +1,14 @@
+name: veristack_dbt_gate
+version: 1
+config-version: 2
+
+# Example only: the gate itself runs as a sidecar step after `dbt run`
+# (see integrations/dbt_post_hook/run_gate.py). This file shows where a
+# lineage/audit row can be appended without pretending a macro can profile data.
+profile: veristack_demo
+
+models:
+  veristack_demo:
+    +post-hook:
+      - "insert into observability.dq_gate_log (model, run_at, status)
+         values ('{{ this.identifier }}', current_timestamp, 'scanned_by_veristack')"

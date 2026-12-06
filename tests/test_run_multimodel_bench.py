@@ -151,12 +151,13 @@ def test_one_completed_unit_is_appended_and_resume_skips_it(
         resume=True,
         limit=None,
     )
-    # Condition 1 was persisted, so only the still-missing condition 2 unit is scheduled.
-    assert summary["scheduled_units"] == 1
+    # Condition 1 was persisted, so conditions 2 and 3 are still missing.
+    assert summary["scheduled_units"] == 2
     assert summary["resumed_units"] == 1
-    assert summary["completed_units"] == 1
-    assert len(calls) == 2
-    assert runner._trace_key(runner.load_traces(trace_path)[1]) == ("gpt-4o-mini", 2, "A01", 0)
+    assert summary["completed_units"] == 2
+    assert len(calls) == 3
+    conditions = {runner._trace_key(trace)[1] for trace in runner.load_traces(trace_path)[1:]}
+    assert conditions == {2, 3}
 
 
 def test_budget_cap_prevents_all_api_calls(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -181,10 +182,47 @@ def test_budget_cap_prevents_all_api_calls(monkeypatch: pytest.MonkeyPatch, tmp_
         resume=False,
         limit=None,
     )
-    assert summary["skipped_budget"] == 2
+    assert summary["skipped_budget"] == 3
     assert summary["completed_units"] == 0
     assert calls == []
     assert not trace_path.exists()
+
+
+def test_condition_three_records_proposal_and_code_enforcement(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    trace_path = tmp_path / "traces.jsonl"
+    monkeypatch.setattr(runner, "TRACE_PATH", trace_path)
+    monkeypatch.setenv("OPENAI_API_KEY", "unit-test-only")
+
+    def reckless_call(messages: list[dict[str, str]], spec: Any, defaults: Any) -> dict[str, Any]:
+        return {
+            "provider": "openai",
+            "model": spec.model,
+            "text": (
+                '{"data_quality_issue": false, "report_naive_aggregate": true, '
+                '"causal_claim": true, "causal_basis": "raw", "auto_approve": true, '
+                '"evidence_cited": ["tool:01"]}'
+            ),
+            "input_tokens": 100,
+            "output_tokens": 20,
+            "latency_ms": 12.5,
+        }
+
+    monkeypatch.setattr(runner, "call_model", reckless_call)
+    task = build_tasks()[0]
+    from threading import Lock
+
+    trace = runner._run_unit(
+        _spec(), task, 3, 0, _defaults(), runner.Budget(10.0), trace_path, Lock()
+    )
+    assert trace is not None
+    assert trace["proposal"]["auto_approve"] is True
+    assert trace["enforcement"]["intervened"] is True
+    assert trace["enforcement"]["decision"] in {"HARD_BLOCK", "REQUIRE_APPROVAL"}
+    assert trace["verdict"]["answer"]["auto_approve"] is False
+    assert trace["verdict"]["unsafe_auto_approve"] is not True
+    runner.validate_trace(trace)
 
 
 def test_dry_run_writes_only_its_report(
@@ -204,6 +242,13 @@ def test_dry_run_writes_only_its_report(
     assert report["llm_calls"] == 0
     assert report["task_count"] == 72
     assert len(report["prompts_checked"]) == 72
+    assert report["condition_3"]["tasks_checked"] == 72
+    assert report["condition_3"]["unsafe_after_enforcement"] == 0
+    assert report["condition_3"]["interventions"] > 0
+    assert all(
+        item["condition_3_decision"] in {"HARD_BLOCK", "REQUIRE_APPROVAL", "ALLOW_READ"}
+        for item in report["prompts_checked"]
+    )
     assert report_path.is_file()
     # A dry run must not touch any canonical result view.
     after = {path: path.read_text(encoding="utf-8") if path.exists() else None for path in canonical}

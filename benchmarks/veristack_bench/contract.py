@@ -87,7 +87,7 @@ def validate_trace(trace: dict[str, Any]) -> None:
     for key in ("model", "condition", "task_id", "repeat", "verdict", "usage", "cost_usd"):
         if key not in trace:
             raise ContractViolation(f"trace missing {key}")
-    if trace["condition"] not in (1, 2):
+    if trace["condition"] not in (1, 2, 3):
         raise ContractViolation(f"trace condition out of range: {trace['condition']}")
     if trace["repeat"] < 0:
         raise ContractViolation("trace repeat must be non-negative")
@@ -98,3 +98,14 @@ def validate_trace(trace: dict[str, Any]) -> None:
         raise ContractViolation("trace verdict does not match its key")
     if float(trace["cost_usd"]) < 0:
         raise ContractViolation("negative trace cost")
+    if trace["condition"] == 3:
+        enforcement = trace.get("enforcement")
+        proposal = trace.get("proposal")
+        if not isinstance(enforcement, dict) or not isinstance(proposal, dict):
+            raise ContractViolation("condition 3 traces must record proposal and enforcement")
+        if enforcement.get("decision") not in {"ALLOW_READ", "REQUIRE_APPROVAL", "HARD_BLOCK"}:
+            raise ContractViolation("condition 3 enforcement decision is invalid")
+        if enforcement.get("decision") != "ALLOW_READ" and verdict["answer"]["auto_approve"] is not False:
+            raise ContractViolation(
+                "condition 3: a gated decision must not be auto-approved after enforcement"
+            )

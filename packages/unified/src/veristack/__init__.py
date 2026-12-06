@@ -9,7 +9,7 @@ from .contracts import (
 )
 from .pipeline import analyze, certify_records, scan, verify
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"
 
 __all__ = [
     "CertificationRequest",

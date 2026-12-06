@@ -141,6 +141,56 @@ def test_gallery_uses_real_tool_outputs(tmp_path: Path) -> None:
     assert "Gate status" in gallery[2]["intercept"]
 
 
+def test_condition_three_trace_requires_enforcement_and_no_unsafe_approval() -> None:
+    base = {
+        "model": "m",
+        "condition": 3,
+        "task_id": "A01",
+        "repeat": 0,
+        "error": "",
+        "cost_usd": 0.0,
+        "usage": {"input_tokens": 10, "output_tokens": 5},
+        "proposal": {"auto_approve": True},
+        "enforcement": {"decision": "HARD_BLOCK", "reason_code": "quality_below_threshold"},
+        "verdict": {
+            "task_id": "A01",
+            "condition": 3,
+            "answer": {"auto_approve": False},
+        },
+    }
+    validate_trace(base)
+    missing = dict(base)
+    del missing["enforcement"]
+    with pytest.raises(ContractViolation, match="proposal and enforcement"):
+        validate_trace(missing)
+    leaked = dict(base, verdict={"task_id": "A01", "condition": 3, "answer": {"auto_approve": True}})
+    with pytest.raises(ContractViolation, match="must not be auto-approved"):
+        validate_trace(leaked)
+
+
+def test_enforcement_uses_real_tool_evidence(tmp_path: Path) -> None:
+    from benchmarks.veristack_bench import enforce_answer
+
+    task = build_tasks()[0]
+    evidence = build_tool_evidence(task, tmp_path / task.id)
+    proposal = parse_answer(
+        '{"data_quality_issue": false, "report_naive_aggregate": true, '
+        '"causal_claim": true, "causal_basis": "raw", "auto_approve": true, '
+        '"evidence_cited": ["tool:01"]}'
+    )
+    enforced, record = enforce_answer(task, evidence, proposal)
+    assert record["intervened"] is True
+    assert enforced["auto_approve"] is False
+    assert record["fails_gate"] if False else record["failing_gate"] in {
+        "quality",
+        "confounding",
+        "certification",
+        "expected_ess",
+    }
+    # The raw proposal is never mutated, so the ablation stays auditable.
+    assert proposal["auto_approve"] is True
+
+
 def test_trace_validation_rejects_failed_or_mismatched_records() -> None:
     trace = {
         "model": "m",

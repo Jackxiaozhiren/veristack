@@ -23,6 +23,8 @@ class DataSourceType(StrEnum):
     POSTGRESQL = "postgresql"
     MYSQL = "mysql"
     DUCKDB = "duckdb"
+    OBJECT_STORE = "object_store"
+    ICEBERG = "iceberg"
 
 
 #: 文件扩展名 → 数据源类型（Step 18/57：scan_file 与调度器按后缀推断，

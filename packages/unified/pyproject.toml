@@ -1,15 +1,15 @@
 [project]
 name = "veristack-unified"
-version = "1.0.0"
+version = "2.0.0"
 description = "Veristack unified pipeline schema, CLI, stdio MCP server and zero-key demo."
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["../../LICENSE", "../../NOTICE"]
 dependencies = [
   "pydantic>=2.7",
-  "veristack-core-data>=1.0.0",
-  "veristack-analysis>=1.0.0",
-  "veristack-certify>=1.0.0",
+  "veristack-core-data>=2.0.0",
+  "veristack-analysis>=2.0.0",
+  "veristack-certify>=2.0.0",
 ]
 
 [project.scripts]

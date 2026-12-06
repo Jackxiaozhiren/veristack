@@ -8,7 +8,7 @@ from pathlib import Path
 
 from veristack_analysis import AnalysisResult, analyze_dataset
 from veristack_certify import DecisionRecord, certify
-from veristack_data import scan_dataset
+from veristack_data import scan_dataset, scan_source
 
 from .contracts import (
     CertificationDecision,
@@ -38,21 +38,42 @@ def scan(
     min_score: float = 50.0,
     max_critical: int = 0,
     enforce_containment: bool = True,
+    table_name: str | None = None,
+    s3_endpoint: str | None = None,
+    schema: str | None = None,
 ) -> ScanArtifact:
-    """Run stage 1 and attach an explicit, auditable quality gate policy."""
-    summary = scan_dataset(
-        path,
-        workspace=workspace,
-        enforce_containment=enforce_containment,
+    """Run stage 1 on a local file or a remote source, with an auditable gate policy.
+
+    A DSN or object-store URI (``postgresql://``, ``mysql://``, ``s3://``,
+    ``gs://``, ``az://``) is routed through the explicit connector registry;
+    credentials never reach the artifact (the dataset path is redacted).
+    """
+    text = str(path)
+    remote = "://" in text
+    summary = (
+        scan_source(
+            text,
+            table_name=table_name,
+            workspace=workspace,
+            s3_endpoint=s3_endpoint,
+            schema=schema,
+        )
+        if remote
+        else scan_dataset(text, workspace=workspace, enforce_containment=enforce_containment)
     )
     critical = summary.severity_counts.get("critical", 0)
     high = summary.severity_counts.get("high", 0)
     passed = summary.overall >= min_score and critical <= max_critical
+    digest = (
+        sha256_file(summary.dataset_path)
+        if not remote and Path(summary.dataset_path).is_file()
+        else summary.dataset_fingerprint
+    )
     return ScanArtifact(
         scan_id=summary.scan_id,
         dataset_id=summary.dataset_id,
         dataset_path=summary.dataset_path,
-        dataset_sha256=sha256_file(summary.dataset_path),
+        dataset_sha256=digest or hashlib.sha256(text.encode()).hexdigest(),
         overall=summary.overall,
         dimensions=summary.dimensions,
         issue_count=summary.issue_count,
@@ -60,7 +81,12 @@ def scan(
         issue_types=summary.issue_types,
         detector_count=summary.detector_count,
         quality_gate_passed=passed,
-        gate_policy={"min_score": min_score, "max_critical": max_critical, "high": high},
+        gate_policy={
+            "min_score": min_score,
+            "max_critical": max_critical,
+            "high": high,
+            "source": "remote" if remote else "local",
+        },
     )
 
 

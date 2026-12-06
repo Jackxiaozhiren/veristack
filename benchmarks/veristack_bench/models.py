@@ -33,6 +33,10 @@ METRIC_LABELS = {
 
 TOOL_NAMES = ("scan_data_quality", "run_verifiable_analysis", "certify_automation_rate")
 
+#: 1 = vanilla LLM, 2 = prompt-only guardrail (+Veristack evidence), 3 = + hard gateway.
+CONDITIONS = (1, 2, 3)
+CONDITION_LABELS = {1: "Vanilla", 2: "+Veristack prompt", 3: "+Hard gateway"}
+
 
 @dataclass(frozen=True)
 class BenchTask:

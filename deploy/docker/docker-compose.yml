@@ -1,0 +1,86 @@
+# One command brings up the full industrial loop:
+#   docker compose -f deploy/docker/docker-compose.yml up --build
+#
+#   console  http://localhost:8788   (click "Run demo scenario")
+#   gateway  http://localhost:8787   (JSON-RPC /mcp + control-plane API)
+#   postgres localhost:55432         (seed tables with real dirt and confounding)
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: veristack
+      POSTGRES_PASSWORD: veristack
+      POSTGRES_DB: warehouse
+    ports:
+      - "55432:5432"
+    volumes:
+      - ./seed.sql:/docker-entrypoint-initdb.d/10-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U veristack -d warehouse"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  gateway:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    command:
+      - veristack
+      - gateway
+      - serve
+      - --project
+      - /data
+      - --policy
+      - /app/veristack.docker.policy.yaml
+      - --state-dir
+      - /data/gateway
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8787"
+    environment:
+      VERISTACK_OTEL_EXPORTER: jsonl
+      # Demo-only read-only DSN for the seeded warehouse. The agent references this
+      # alias (connection_ref=VERISTACK_PG_DSN); it never sees the value.
+      VERISTACK_PG_DSN: postgresql://veristack_ro:veristack_ro@postgres:5432/warehouse
+    volumes:
+      - gateway-data:/data
+    ports:
+      - "8787:8787"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/healthz', timeout=2)"
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  console:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    command:
+      - veristack
+      - console
+      - --gateway-url
+      - http://gateway:8787
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8788"
+    ports:
+      - "8788:8788"
+    environment:
+      VERISTACK_GATEWAY_URL: http://gateway:8787
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+volumes:
+  gateway-data:

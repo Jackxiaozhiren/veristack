@@ -25,11 +25,25 @@ This file maps the original four-phase brief to concrete evidence. It distinguis
 | Launch kit + 45-second demo script | Done | `docs/LAUNCH_KIT.md`, `docs/demo_45s.sh` |
 | Auditable reduction manifest | Done | `scripts/measure_reduction.py`, `archive/MANIFEST.md`, `archive/reduction.json` |
 | Reproducible source snapshots | Done | `SOURCES.lock`, `scripts/fetch_sources.py`, `make sources` |
-| Static checks and tests | Done | `make check`: ruff clean, mypy strict on 22 source files, 55 tests passing |
+| Static checks and tests | Done | `make check`: ruff clean, mypy strict on 41 source files, 119 tests passing (1 gated on a live Postgres), dependency graph acyclic |
 | Weighted conformal and blind audit | Done | `core-certify/weighted.py`, domain-classifier AUC/ESS diagnostics, leak-free decision/audit split, Adult three-mode and temporal results |
 | Statistical confounder screening | Done | `core-analysis/screener.py` with BH-FDR; `stone_size` discovered without name hints; optional `--treatment/--outcome` in CLI and MCP |
 | Self-contained HTML audit report | Done | `veristack demo` writes `index.html` with three inline SVG panels, repair before/after and a three-line terminal summary |
+| Runtime policy gateway (MCP proxy) | Done | `packages/veristack-gateway`: declarative three-level policy, approval queue with exactly-once execution, SHA-256-chained ledger, stdio + stateless HTTP/SSE transports |
+| OpenTelemetry + governance console | Done | OTel SDK spans (`gen_ai.tool.name`, `veristack.policy.decision`, ESS, upper bound) with JSONL fallback and optional OTLP; FastAPI console with live stream, evidence replay and approval workbench |
+| Docker one-command loop | Done (run on this machine) | `deploy/docker/`: image built, `docker compose up -d --build` brought postgres+gateway+console to healthy, console `/api/demo/run` blocked 2 unsafe publishes and queued 2 approvals, approve/reject/replay executed, `veristack gateway verify` passed inside the container, and `veristack scan --source postgresql://…` scanned the seeded warehouse tables |
+| Production data sources | Done | PostgreSQL/MySQL read-only, S3/MinIO/GCS/Azure Parquet prefixes, Iceberg metadata snapshots with explicit degraded mode; `veristack scan --source <uri>` for operators and gateway tool `scan_source` (VERISTACK_* connection_ref or credential-free uri) so remote evidence is auditable and gates `publish_decision` |
+| Pipeline integrations | Done | `integrations/airflow_operator.py` (`VeristackGateOperator`), `integrations/dbt_post_hook/run_gate.py` (manifest-based sidecar gate) |
+| Hard-gateway ablation (condition 3) | Done (offline validated) | `benchmarks/veristack_bench/enforcement.py` reuses the production `PolicyEngine`; `make bench-dry` neutralises every reckless auto-approval and reports residual claims; real scores still require a real LLM run |
 | Static public leaderboard | Delivered, results pending | `docs/leaderboard/index.html` + generated `data.js`, `.github/workflows/pages.yml`, `docs/LEADERBOARD.md`; all model cells stay `PENDING` without real traces |
+
+## Intentionally narrowed (2.0)
+
+1. **The gateway is a policy boundary, not a sandbox.** Agent traffic must be routed through it; a process holding its own warehouse credentials can bypass it.
+2. **Condition 3 is a code-enforcement ablation, not a model improvement.** Unsafe auto-approval is eliminated mechanically; dirty or causal claims that the available evidence cannot contradict survive and are reported as residual counts.
+3. **The Postgres seed tables demonstrate findings, not a gate failure.** Under the reference 70-point threshold the seeded dirty table scans at 78.6 with four HIGH and eight MEDIUM findings (completeness 63.9); raising `min_quality_score` to 80 refuses it. The 60-second console demo uses CSV fixtures that score below 70 so the hard block is visible without changing policy. The detector scoring curve is not tuned to make fixture tables look worse.
+4. **Remote evidence covers the quality gate only.** `scan_source` binds quality facts for a warehouse table; analysis and certification still take local snapshots, so a remote rule with confounding/certification gates refuses at `missing_evidence` rather than passing.
+5. **SQLite is the default approval/ledger store.** It is durable for single-node deployments; multi-region use needs a shared queue database and one ledger writer.
 
 ## Intentionally narrowed
 
@@ -59,4 +73,9 @@ make bench        # seeded benchmark + tables + figures + paper source
 make external     # public-data external validity suite
 make paper        # compile the 7-page report and the 3-page external addendum
 make reduction    # regenerate archive/MANIFEST.md
+make depgraph     # acyclic package dependency check (part of make check)
+make gateway-demo   # seeded intercept -> block -> approval loop
+make gateway-bench  # local P50/P99 interception overhead
+make gateway-verify # audit ledger hash-chain verification
+make docker-up      # gateway + console + seeded Postgres
 ```

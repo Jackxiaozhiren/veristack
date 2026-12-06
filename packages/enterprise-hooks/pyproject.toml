@@ -1,6 +1,6 @@
 [project]
 name = "veristack-enterprise"
-version = "1.0.0"
+version = "2.0.0"
 description = "Open-core extension interfaces for Veristack. Interfaces only; no closed-source implementation."
 requires-python = ">=3.12"
 license = "Apache-2.0"

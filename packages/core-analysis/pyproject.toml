@@ -1,6 +1,6 @@
 [project]
 name = "veristack-analysis"
-version = "1.0.0"
+version = "2.0.0"
 description = "Veristack stage 2: evidence-grounded analysis with causal and leakage guardrails."
 requires-python = ">=3.12"
 license = "MIT"

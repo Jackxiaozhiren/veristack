@@ -90,7 +90,7 @@ make leaderboard                                            # 仅从 traces 重�
 
 ## 30 秒体验
 
-1.0.0 发布上线后，无需克隆仓库：
+2.0.0 发布上线后，无需克隆仓库：
 
 ```bash
 uvx veristack demo --out /tmp/veristack-demo
@@ -134,6 +134,26 @@ skills/                  可安装的 verifiable-ds-guardrails Agent Skill
 
 依赖单向无环；确定性路径不调用 LLM。状态变更必须显式 `confirm=true`，共形拒绝是一等结果。
 
+## 2.0 运行时网关
+
+同一条流水线可以以 MCP 代理形态嵌进 Agent 的工具路径：
+
+```bash
+uv run veristack gateway demo --project /tmp/vs-demo --policy veristack.policy.yaml
+uv run veristack gateway serve --project . --policy veristack.policy.yaml --port 8787
+uv run veristack console --gateway-url http://127.0.0.1:8787 --port 8788
+# 或整套（含种子仓库）：docker compose -f deploy/docker/docker-compose.yml up --build
+```
+
+每次调用按 `veristack.policy.yaml` 解析为三级之一：`ALLOW_READ`（读且门禁通过）、
+`REQUIRE_APPROVAL`（可逆写，挂起等人工）、`HARD_BLOCK`（质量分不足/存在未解决 critical/
+检出混杂/`NOT_CERTIFIABLE`/ESS 过低/证据缺失或过期/未登记工具 → 代码层硬拦截）。
+证据只来自真实工具输出：没有 scan 支撑的写操作直接拒绝，不会靠猜测放行。
+所有决策、审批与执行写入追加式 SHA-256 链式账本（`veristack gateway verify` 校验），
+每个请求输出带 `gen_ai.tool.name`、`veristack.policy.decision`、`veristack.ess`、
+`veristack.upper_bound` 的 OTel Span。架构、策略参考、OTel 对接与实测拦截开销见
+[docs/PRODUCTION_ARCHITECTURE.md](docs/PRODUCTION_ARCHITECTURE.md)。
+
 ## MCP 与 Skill
 
 配置见 [docs/MCP_SETUP.md](docs/MCP_SETUP.md)，四个工具：`scan_data_quality`、`propose_safe_repair`、`run_verifiable_analysis`、`certify_automation_rate`。
@@ -164,4 +184,4 @@ make sources     # 按 SOURCES.lock 重建 .sources
 make reduction   # 从 .sources 重新生成 archive/MANIFEST.md
 ```
 
-当前状态：ruff 全绿、mypy strict 22 个源文件全绿、55 项测试通过（含加权共形分位数、无泄漏盲决策、统计混杂筛查的绑定测试、确认后修复仍不覆盖源文件的测试，以及 LLM 评测链路契约测试）。发布步骤见 [docs/RELEASE_PYPI_CHECKLIST.md](docs/RELEASE_PYPI_CHECKLIST.md)；逐项验收状态与有意收窄的范围见 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)。
+当前状态：ruff 全绿、mypy strict 41 个源文件全绿、119 项测试通过（其中 1 项需真实 Postgres）、依赖图无环（含网关放行/挂起/硬拦截/重放/失败重试/超时契约、账本篡改检测、控制台代理、对象存储与 Iceberg 连接器、流水线集成，以及硬拦截消融）。发布步骤见 [docs/RELEASE_PYPI_CHECKLIST.md](docs/RELEASE_PYPI_CHECKLIST.md)；逐项验收状态与有意收窄的范围见 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)。

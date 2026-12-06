@@ -90,7 +90,7 @@ Throughput accounting: the Adult full-suite scan is 16.52 s, of which 7.73 s is 
 
 ## 30-second start
 
-After the 1.0.0 release is published, no clone is needed:
+After the 2.0.0 release is published, no clone is needed:
 
 ```bash
 uvx veristack demo --out /tmp/veristack-demo
@@ -125,14 +125,46 @@ Veristack does not replace those tools; it supplies the missing statistical and 
 packages/core-data       pinned DataSentry core: DuckDB, 39 detectors, six-dimension scoring, safe repair
 packages/core-analysis   pinned DSA evidence schema, deterministic analyzer, FDR-controlled confounder screen
 packages/core-certify    pinned AutoRate conformal quantile, exact bounds, weighted/domain-shift conformal
-packages/unified         Pydantic contracts, CLI, stdio MCP, zero-key demo
+packages/veristack-gateway runtime policy engine, approval queue, hash-chained ledger, OTel spans, MCP proxy
+packages/veristack-console FastAPI governance console: live interception stream, evidence replay, approvals
+packages/unified         Pydantic contracts, CLI, stdio MCP, governed tool backend, zero-key demo
 packages/enterprise-hooks abstract interfaces for warehouse connectors, audit logs, approvals
 benchmarks/              seeded, one-command experiments
 paper/                   generated tables, figures, a 10-page LaTeX report and a 5-page addendum
 skills/                  installable verifiable-ds-guardrails Agent Skill
 ```
 
-Dependencies are acyclic and the deterministic path never calls an LLM. State-changing actions require an explicit `confirm=true`, and conformal refusal is a first-class result.
+Dependencies are acyclic (enforced by `make depgraph`) and the deterministic path never calls an LLM. Conformal refusal is a first-class result.
+
+## 2.0 runtime gateway
+
+The pipeline above can also sit *inside* an agent's tool path as an MCP proxy:
+
+```bash
+uv run veristack gateway demo --project /tmp/vs-demo --policy veristack.policy.yaml
+uv run veristack gateway serve --project . --policy veristack.policy.yaml --port 8787
+uv run veristack console --gateway-url http://127.0.0.1:8787 --port 8788
+# or the whole stack, seeded warehouse included:
+docker compose -f deploy/docker/docker-compose.yml up --build
+```
+
+Every call is resolved against `veristack.policy.yaml` into one of three outcomes:
+
+| Outcome | When | What the agent sees |
+| --- | --- | --- |
+| `ALLOW_READ` | read-only rule, declared gates passed | the tool result |
+| `REQUIRE_APPROVAL` | reversible write | a pending approval id; nothing was written |
+| `HARD_BLOCK` | low quality score, unresolved critical issues, detected confounder, `NOT_CERTIFIABLE`, low ESS, missing/stale evidence, unlisted tool | structured refusal with `reason_code` + `remediation` |
+
+Subsequent calls reuse evidence recorded from the real tool outputs, so a write
+with no scan behind it is refused rather than guessed. Remote warehouse evidence
+enters the same store through `scan_source`, addressed by a `VERISTACK_*`
+credential alias the agent never sees. Every decision, approval
+and execution lands in an append-only SHA-256-chained ledger (`veristack gateway
+verify`), and each request emits an OTel span with `gen_ai.tool.name`,
+`veristack.policy.decision`, `veristack.ess` and `veristack.upper_bound`.
+Architecture, policy reference, OTel setup and measured interception cost:
+[docs/PRODUCTION_ARCHITECTURE.md](docs/PRODUCTION_ARCHITECTURE.md).
 
 ## MCP
 
@@ -142,7 +174,7 @@ One configuration for Claude Code, Cursor, VS Code, or Claude Desktop; see [docs
 uv run --project /path/to/veristack veristack mcp --project /absolute/workspace
 ```
 
-Four tools: `scan_data_quality`, `propose_safe_repair`, `run_verifiable_analysis`, `certify_automation_rate`.
+Four tools: `scan_data_quality`, `propose_safe_repair`, `run_verifiable_analysis`, `certify_automation_rate`. Behind the gateway, three additional governed tools exist (`apply_repair`, `publish_decision`, `scan_source`) and the legacy `confirm=true` path is forced off, so a write cannot bypass the approval queue.
 
 ## Agent Skill
 
@@ -157,10 +189,15 @@ The engine, CLI, MCP, CI gate, and benchmark suite are Apache-2.0. `packages/ent
 ## Quality gates
 
 ```bash
-make check       # ruff + mypy + pytest with an isolated basetemp
+make check       # ruff + mypy strict + depgraph + pytest with an isolated basetemp
+make depgraph    # fail on any upward package import or dependency cycle
 make demo        # 30-second three-stage demo
 make bench       # seeded million-row benchmark + paper artifacts
-make bench-dry   # 72-task Veristack-Bench offline validation, zero API calls
+make bench-dry   # 72-task Veristack-Bench offline validation (incl. hard-gateway ablation), zero API calls
+make gateway-demo   # seeded intercept -> block -> approval loop through the real proxy
+make gateway-bench  # local P50/P99 interception overhead (writes docs/gateway_latency.json)
+make gateway-verify # verify the audit ledger hash chain
+make docker-up      # gateway + console + seeded postgres via docker compose
 make bench-run   # real multi-model run (ARGS="--models ... --max-cost-usd ... --resume")
 make leaderboard # re-render leaderboard/paper table from real traces only
 make external    # public-dataset external validity suite
@@ -172,4 +209,4 @@ make sources     # recreate .sources from SOURCES.lock
 make reduction   # regenerate archive/MANIFEST.md from .sources
 ```
 
-Current status: ruff clean, mypy strict clean on 22 source files, 55 tests passing (including binding tests for the weighted conformal quantile, leak-free blind audits, the statistical confounder screen, a confirmed-repair test that proves the source digest is unchanged, and LLM-harness contract tests). Release procedures are in [docs/RELEASE_PYPI_CHECKLIST.md](docs/RELEASE_PYPI_CHECKLIST.md); see [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) for requirement-by-requirement status and the intentionally narrowed scope.
+Current status: ruff clean, mypy strict clean on 41 source files, 119 tests passing — one of them gated on a live Postgres — covering gateway allow/pause/block/replay/retry-after-failure/timeout contracts, remote-source evidence binding, ledger tamper detection, console proxying, object-store and Iceberg connectors, pipeline integrations, and the hard-gateway ablation. Release procedures are in [docs/RELEASE_PYPI_CHECKLIST.md](docs/RELEASE_PYPI_CHECKLIST.md); see [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) for requirement-by-requirement status and the intentionally narrowed scope.

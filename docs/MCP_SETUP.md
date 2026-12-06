@@ -71,3 +71,39 @@ printf '%s\n' \
   '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' \
   | uv run --project /path/to/veristack veristack mcp --project /tmp/veristack-demo
 ```
+
+
+## 2.0: put the gateway in front
+
+The unguarded stdio server above trusts the agent with everything the workspace
+allows. To enforce policy in code instead, point the client at the gateway:
+
+```json
+{
+  "mcpServers": {
+    "veristack-gateway": {
+      "command": "uv",
+      "args": [
+        "run", "--project", "/path/to/veristack",
+        "veristack", "gateway", "serve",
+        "--project", "/absolute/path/to/your/workspace",
+        "--policy", "/path/to/veristack.policy.yaml",
+        "--transport", "stdio"
+      ]
+    }
+  }
+}
+```
+
+Or run it over HTTP and let the console supervise approvals:
+
+```bash
+uv run veristack gateway serve --project /workspace --policy veristack.policy.yaml --port 8787
+uv run veristack console --gateway-url http://127.0.0.1:8787 --port 8788
+```
+
+`tools/list` through the gateway exposes three additional tools: `apply_repair`,
+`publish_decision` and `scan_source`. `propose_safe_repair` is always executed
+with `confirm=false` there, so the legacy flag cannot bypass the approval queue.
+`scan_source` accepts only a `VERISTACK_*` `connection_ref` (an environment
+variable name) or a credential-free URI; the agent never handles a DSN.

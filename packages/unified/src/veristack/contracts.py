@@ -21,7 +21,7 @@ class ScanArtifact(BaseModel):
     issue_types: dict[str, int] = Field(default_factory=dict)
     detector_count: int = 0
     quality_gate_passed: bool = False
-    gate_policy: dict[str, float | int] = Field(default_factory=dict)
+    gate_policy: dict[str, str | float | int] = Field(default_factory=dict)
 
 
 class VerifiedDataset(BaseModel):
@@ -30,7 +30,7 @@ class VerifiedDataset(BaseModel):
     scan_id: str
     path: str
     dataset_sha256: str
-    gate_policy: dict[str, float | int] = Field(default_factory=dict)
+    gate_policy: dict[str, str | float | int] = Field(default_factory=dict)
 
 
 class Decision(BaseModel):

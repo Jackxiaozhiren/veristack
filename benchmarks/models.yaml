@@ -2,7 +2,9 @@
 # environment variables named below. Prices are USD per 1M tokens and are used
 # ONLY for a conservative pre-call budget estimate; the provider invoice wins.
 defaults:
-  repeats: 1
+  # 6-8 enabled models x 3 conditions x 72 tasks x 3 repeats is the published matrix;
+  # override with --repeats 1 for a cheap smoke run (the budget cap still applies).
+  repeats: 3
   max_workers: 4
   max_cost_usd: 25.0
   max_tokens: 256
